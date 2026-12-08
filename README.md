@@ -65,3 +65,10 @@ Báo cáo tạo `summary.csv`, `summary_scratch.csv`, `summary_pretrained.csv` v
 `tests/test_experiment.py` kiểm tra forward/backward CNN/CBAM/ViT, 8 vị trí CBAM có gradient, kiến trúc pretrained không tải mạng, split không trùng lặp, Top-k, chọn checkpoint theo validation, test chỉ chạy cuối, CSV, báo cáo PNG/PDF, Grad-CAM và notebook sạch outputs. Dữ liệu tổng hợp trong kiểm thử chỉ dùng xác minh pipeline, không phải số liệu thí nghiệm.
 
 Không đưa dataset, checkpoint, dữ liệu đăng nhập hoặc kết quả lớn vào Git. Các thí nghiệm GPU đầy đủ và tải pretrained weights cần chạy trên Colab/T4; xem `VALIDATION.md` để biết các bước đã thực sự kiểm tra.
+
+
+## Đợt thí nghiệm Chương 4
+
+Xem [CHAPTER4_RUN.md](CHAPTER4_RUN.md) và `chapter4/protocol.json` cho đợt CIFAR-10 toàn bộ train, 100 epoch × 3 seed. Môi trường được chọn là Ubuntu 24.04 trong WSL. `launch_chapter4_wsl.sh` chuẩn bị môi trường, kiểm tra CUDA và chạy đủ chín lượt; `chapter4_status.py` đọc tiến độ mà không cần import PyTorch. Không mở thêm launcher khi một đợt đang hoạt động.
+
+Nguồn LaTeX, Word/PDF phần dataset/cài đặt và hình ví dụ dữ liệu nằm trong `chapter4/`. `chapter4_artifacts.py` chỉ tạo bảng accuracy từ các lượt hoàn tất; bản chưa đủ ba seed được đánh dấu tạm thời. Xem mục ngày 08/12/2026 trong `VALIDATION.md` để phân biệt phần đã kiểm tra với phần đang chuẩn bị.

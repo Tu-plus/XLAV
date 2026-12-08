@@ -117,7 +117,8 @@ def get_loaders(cfg, img_size=32, mean=None, std=None):
     val_ds = dataset(cfg["data_dir"], train=True, download=True, transform=eval_tf)
     test_ds = dataset(cfg["data_dir"], train=False, download=True, transform=eval_tf)
     train_idx, val_idx = split_indices(train_ds.targets, cfg["val_fraction"], cfg["split_seed"], cfg["subset"])
-    common = dict(num_workers=cfg["num_workers"], pin_memory=device == "cuda", worker_init_fn=seed_worker)
+    common = dict(num_workers=cfg["num_workers"], pin_memory=device == "cuda", worker_init_fn=seed_worker,
+                  persistent_workers=cfg["num_workers"] > 0)
     loaders = [DataLoader(ds, batch_size=batch, shuffle=shuffle,
                           generator=torch.Generator().manual_seed(cfg["seed"] + offset), **common)
                for offset, (ds, batch, shuffle) in enumerate([

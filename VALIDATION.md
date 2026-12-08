@@ -28,3 +28,14 @@ Một multiply-add được fvcore tính là một FLOP. Đây là lượng phé
 Đã thử tải CIFAR-10 từ máy chủ chính thức để chạy smoke test 2.000 ảnh/2 epoch. Tốc độ tải chỉ ở mức vài chục KB/s; lượt tải được dừng trước khi dữ liệu tải xong. Vì vậy **chưa có kết quả huấn luyện thật trên CIFAR** trong lần kiểm tra này. Không commit dữ liệu hay accuracy giả lập vào bảng kết quả.
 
 Cần chạy notebook trên Colab/T4 để kiểm tra CUDA/AMP, tải pretrained weights, VRAM, latency GPU và các thí nghiệm đầy đủ nhiều seed. Các phép kiểm tra CPU ở trên không thay thế bước đánh giá đó.
+
+
+## Chuẩn bị thí nghiệm chính ngày 08/12/2026
+
+Đã tải CIFAR-10 chính thức và xác nhận MD5 `c58f30108f718f92721af3b95e74349a`. Đã kiểm tra split thực tế 45.000 train / 5.000 validation, mỗi lớp 4.500/500 ảnh; test gốc có 10.000 ảnh. Hình ví dụ validation là dữ liệu thật, không phải ảnh tổng hợp.
+
+Giao thức được người dùng chốt: 100 epoch × 3 seed cho ResNet18, ResNet18+CBAM và ViT-Tiny scratch. Driver chạy theo seed để sớm có bảng đầu tiên đủ ba mô hình; chỉ tổng hợp lượt hoàn tất. Đã thêm xuất loss/Top-1, confusion matrix, Grad-CAM, Attention Rollout và bảng LaTeX.
+
+Windows Application Control chặn `torch/lib/shm.dll` với WinError 4551, nên không công bố kiểm tra CUDA Windows là thành công. Người dùng đã chọn Ubuntu 24.04 trong WSL; WSL xác nhận GPU RTX 5050 Laptop 8 GB. Tại thời điểm ghi mục này, pipeline đang chuẩn bị các wheel CUDA Linux; chưa có kết quả accuracy chính hoặc lượt 100 epoch hoàn tất. Launcher sẽ kiểm tra dependency, CUDA và bộ unittest mở rộng trước khi train; log WSL là nguồn xác nhận các kiểm tra đó.
+
+Bản Word dataset/cài đặt đã render bằng Word ở chế độ ẩn và kiểm tra từng trang, gồm bảng split, cấu hình optimizer, hình dữ liệu thật và footnote nguồn CIFAR. Không coi kiểm tra cú pháp hoặc việc tải thư viện là kiểm tra huấn luyện thành công.

@@ -48,6 +48,19 @@ class ModelTests(unittest.TestCase):
             logits.square().mean().backward()
             self.assertTrue(torch.isfinite(model.patch_embed.proj.weight.grad).all())
 
+    def test_vit_attention_rollout_and_cleanup(self):
+        from visualize_rollout import attention_rollout
+        model = models_vit.build_model(10)
+        original = [block.attn.fused_attn for block in model.blocks]
+        heat, logits = attention_rollout(model, torch.randn(2, 3, 32, 32))
+        self.assertEqual(heat.shape, (2, 32, 32))
+        self.assertEqual(logits.shape, (2, 10))
+        self.assertTrue(torch.isfinite(heat).all())
+        self.assertTrue(((heat >= 0) & (heat <= 1)).all())
+        self.assertEqual(original, [block.attn.fused_attn for block in model.blocks])
+        self.assertTrue(model.training)
+        self.assertTrue(all(not block.attn.attn_drop._forward_hooks for block in model.blocks))
+
     def test_pretrained_architecture_and_provenance(self):
         model = models_vit.build_pretrained_architecture(100).eval()
         with torch.no_grad():
@@ -145,6 +158,20 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(table.n_seeds.tolist(), [1])
             self.assertTrue((Path(directory) / "curve_top1_scratch.pdf").exists())
             self.assertTrue((Path(directory) / "acc_vs_flops_scratch.png").exists())
+            import chapter4_artifacts as artifacts
+            with patch.object(artifacts, "ROOT", Path(directory)), \
+                 patch.object(artifacts, "OUT", Path(directory)), \
+                 patch.object(artifacts, "FIGURES", Path(directory) / "chapter4" / "figures"), \
+                 patch.object(artifacts, "confusion_figure"), \
+                 patch.object(artifacts, "dataset_examples"):
+                artifacts.main()
+            state = json.loads((Path(directory) / "chapter4" / "result_state.json").read_text())
+            self.assertFalse(state["complete"])
+            self.assertIsNone(state["rows"][0]["top1_std"])
+            latex = (Path(directory) / "chapter4" / "ket_qua_chinh.tex").read_text(encoding="utf-8")
+            self.assertIn("tiny\\_cnn", latex)
+            self.assertIn("\\begin{table}", latex)
+
 
     def test_checkpoint_gradcam_export(self):
         with tempfile.TemporaryDirectory() as directory:
