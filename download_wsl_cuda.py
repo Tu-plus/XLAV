@@ -61,7 +61,7 @@ def fetch_part(job):
  folder=PARTS/wheel['name'];folder.mkdir(parents=True,exist_ok=True)
  path=folder/f'{index:05}.part'
  if path.exists() and path.stat().st_size==end-start+1:return wheel['name'],index
- for attempt in range(6):
+ for attempt in range(10):
   try:
    req=urllib.request.Request(wheel['url'],headers={'Range':f'bytes={start}-{end}'})
    with urllib.request.urlopen(req,timeout=90) as response,path.open('wb') as output:
@@ -70,8 +70,8 @@ def fetch_part(job):
    if path.stat().st_size!=end-start+1:raise IOError('Short range')
    return wheel['name'],index
   except Exception:
-   if attempt==5:raise
-   time.sleep(2**attempt)
+   if attempt==9:raise
+   time.sleep(min(30,2**attempt))
 
 def verify(wheel):
  output=CACHE/wheel['filename']
@@ -112,7 +112,7 @@ def main():
   pending.extend((wheel,i) for i in range(count))
  print(f'{len(wheels)} official wheels, {sum(w["size"] for w in wheels)/1e9:.2f} GB total, {len(pending)} ranges remaining',flush=True)
  byname={wheel['name']:wheel for wheel in wheels}
- with cf.ThreadPoolExecutor(max_workers=24) as pool:
+ with cf.ThreadPoolExecutor(max_workers=8) as pool:
   futures=[pool.submit(fetch_part,job) for job in pending]
   for done,future in enumerate(cf.as_completed(futures),1):
    name,index=future.result();counts[name]-=1

@@ -29,7 +29,7 @@ elif [ ! -f setup_cache/linux_wheels/ALL_VERIFIED ]; then
   "$PY" -u download_wsl_cuda.py > setup_wsl_download.log 2>&1
 fi
 stage installing_wsl_cuda
-"$PY" -m pip install --find-links setup_cache/linux_wheels 'torch==2.9.1+cu128' 'torchvision==0.24.1+cu128' --disable-pip-version-check > setup_wsl_install.log 2>&1
+"$PY" -m pip install --no-index --no-deps setup_cache/linux_wheels/*.whl --disable-pip-version-check > setup_wsl_install.log 2>&1
 stage installing_wsl_requirements
 "$PY" -m pip install -r requirements-dev.txt --disable-pip-version-check >> setup_wsl_install.log 2>&1
 "$PY" -m pip check > setup_wsl_pip_check.log 2>&1
