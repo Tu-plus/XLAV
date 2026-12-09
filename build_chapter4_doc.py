@@ -15,6 +15,8 @@ SKILL = Path(r'C:/Users/GIA HAN/.codex/plugins/cache/openai-primary-runtime/docu
 
 
 def table(doc, headers, rows, widths):
+    if doc.paragraphs and doc.paragraphs[-1].style.name == "Caption":
+        doc.paragraphs[-1].paragraph_format.keep_with_next = True
     tbl = doc.add_table(rows=1, cols=len(headers))
     tbl.autofit = False
     for cell, width in zip(tbl.columns, widths):
@@ -32,7 +34,9 @@ def table(doc, headers, rows, widths):
         cells = tbl.add_row().cells
         for cell, text in zip(cells, row):
             cell.text = str(text)
-    for row in tbl.rows:
+    for index, row in enumerate(tbl.rows):
+        no_split = OxmlElement("w:cantSplit")
+        row._tr.get_or_add_trPr().append(no_split)
         for cell, width in zip(row.cells, widths):
             cell.width = Inches(width)
             borders = OxmlElement('w:tcBorders')
@@ -43,6 +47,7 @@ def table(doc, headers, rows, widths):
                 borders.append(edge)
             cell._tc.get_or_add_tcPr().append(borders)
             for p in cell.paragraphs:
+                p.paragraph_format.keep_with_next = index < len(tbl.rows) - 1
                 p.paragraph_format.space_after = Pt(4)
                 for run in p.runs:
                     run.font.size = Pt(11)
@@ -66,15 +71,16 @@ def main():
         style.font.size = Pt(12 if name in ('Normal', 'Caption') else 18 if name == 'Title' else 15 if name == 'Heading 1' else 13)
         style.paragraph_format.space_after = Pt(6)
     doc.styles['Normal'].paragraph_format.line_spacing = 1.1
+    doc.styles['Caption'].paragraph_format.keep_with_next = False
     for name in ('Heading 1', 'Heading 2'):
         doc.styles[name].paragraph_format.space_before = Pt(12)
         doc.styles[name].paragraph_format.keep_with_next = True
     for border in doc.styles['Title'].element.xpath('./w:pPr/w:pBdr/w:bottom'):
         border.set(qn('w:val'), 'nil')
     doc.add_heading('Chương 4. Thực nghiệm và đánh giá', 0)
-    note = doc.add_paragraph('Bản thảo phần dataset và cài đặt — cập nhật ngày 08/12/2026')
+    note = doc.add_paragraph('Dataset, cài đặt và kết quả — cập nhật ngày 09/12/2026')
     note.runs[0].italic = True
-    doc.add_paragraph('Thí nghiệm được thiết kế để đánh giá ResNet18, ResNet18 kết hợp CBAM và ViT-Tiny trong cùng điều kiện dữ liệu, số epoch và seed. Phần này mô tả bộ dữ liệu, cách triển khai và giao thức đánh giá. Bảng độ chính xác chỉ được bổ sung từ những lượt huấn luyện thực tế đã hoàn tất.')
+    doc.add_paragraph('Thí nghiệm được thiết kế để đánh giá ResNet18, ResNet18 kết hợp CBAM và ViT-Tiny trong cùng điều kiện dữ liệu, số epoch và seed. Phần này mô tả bộ dữ liệu, cách triển khai và giao thức đánh giá. Bảng độ chính xác được tổng hợp từ chín lượt huấn luyện thực tế đã hoàn tất.')
     doc.add_heading('4.1. Bộ dữ liệu và tiền xử lý', 1)
     p = doc.add_paragraph('Nghiên cứu sử dụng CIFAR-10, gồm 60.000 ảnh màu kích thước 32 × 32 thuộc 10 lớp. Tập train gốc có 50.000 ảnh và tập test có 10.000 ảnh. Mỗi lớp có 6.000 ảnh trên toàn bộ dữ liệu.')
     p.add_run('[[CIFAR_SOURCE]]')
@@ -138,7 +144,12 @@ def main():
             path=OUT/'figures'/f'{stem}.png'
             if path.exists():
                 doc.add_picture(str(path), width=Inches(6.3))
+                doc.paragraphs[-1].paragraph_format.keep_with_next = True
                 doc.add_paragraph(caption,style='Caption')
+    if result_path.exists() and state['complete']:
+        doc.add_heading('4.4. Nhận xét và giới hạn', 1)
+        doc.add_paragraph('Trong cấu hình đã khảo sát, ResNet18 đạt Top-1 cao nhất. CBAM không cải thiện độ chính xác trung bình so với baseline, đồng thời tăng latency đo được. ViT-Tiny dùng ít tham số và FLOPs được đếm hơn nhưng đạt độ chính xác thấp hơn. Các nhận xét chỉ áp dụng cho CIFAR-10 và giao thức 100 epoch này; không suy rộng thành kết luận cho mọi CNN hoặc Transformer.')
+        doc.add_paragraph('Chênh lệch optimizer giữa CNN và ViT, ba seed và các toán tử chưa được fvcore đếm là giới hạn của phép so sánh. Vùng tô và thanh sai số trong biểu đồ biểu diễn độ lệch chuẩn mẫu giữa seed, không phải khoảng tin cậy. Đợt chạy có các lượt bị ngắt; chỉ chín lượt đủ 100 epoch được đưa vào bảng cuối.')
     raw=OUT/'chapter4_raw.docx'
     final=OUT/'Chuong_4_Dataset_va_Cai_dat.docx'
     doc.save(raw)

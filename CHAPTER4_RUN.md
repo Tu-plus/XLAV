@@ -23,3 +23,6 @@ Khi chạy lại, driver bỏ qua những model/seed đã hoàn tất đúng c�
 Trong thời gian chạy, tiến trình yêu cầu Windows giữ hệ thống thức; khi thoát sẽ giải phóng yêu cầu. Cần giữ nguồn điện và không đóng nắp/tắt máy nếu muốn các lượt dài hoàn tất. Không có thay đổi vĩnh viễn nào đối với power plan.
 
 Dữ liệu và checkpoint chỉ lưu cục bộ; `.gitignore` loại chúng khỏi commit. Không gộp kết quả dữ liệu tổng hợp hoặc pilot khác cấu hình vào bảng chính. Phần pretrained trình bày riêng nếu sau này có chạy, không tự động thêm vào 9 lượt chính.
+
+
+Đợt chạy đã hoàn tất 09/12/2026. Dùng `chapter4/chuong4_hoan_chinh.tex` hoặc Word/PDF 5 trang; dữ liệu nguồn kiểm toán ở `chapter4/runs_completed.csv` và `history_completed.csv`. Để xuất lại PDF sau khi sửa Word, chạy `render_chapter4_wsl.sh` trong WSL có LibreOffice Writer. Không khởi động lại train chỉ để tạo báo cáo.

@@ -1,0 +1,13 @@
+\begin{table}[htbp]
+\centering
+\caption{Kết quả chính: 100 epoch, trung bình và độ lệch chuẩn mẫu trên ba seed.}
+\begin{tabular}{lrrrrr}
+\hline
+Mô hình & Seed & Top-1 (\%) & Params (M) & GFLOPs & Latency (ms)\\
+\hline
+resnet18 & 3 & $94.55 \pm 0.15$ & 11.174 & 0.5567 & 1.900\\
+vit\_tiny\_scratch & 3 & $81.56 \pm 0.17$ & 5.363 & 0.3667 & 4.162\\
+resnet18\_cbam & 3 & $94.21 \pm 0.06$ & 11.264 & 0.5571 & 5.772\\
+\hline
+\end{tabular}
+\end{table}

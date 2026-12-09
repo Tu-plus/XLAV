@@ -1,0 +1,68 @@
+anyio==4.16.0
+attrs==26.1.0
+click==8.5.1
+contourpy==1.4.0
+cycler==0.12.1
+fastjsonschema==2.22.3
+filelock==4.3.3
+fonttools==4.69.1
+fsspec==2026.9.0
+fvcore==0.1.5.post20221221
+h11==0.16.0
+hf-xet==1.8.0
+httpcore2==2.18.1
+httpx2==2.18.1
+huggingface_hub==2.6.0
+idna==3.21
+iopath==0.1.10
+Jinja2==3.1.6
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+jupyter_core==5.9.1
+kiwisolver==1.5.1
+MarkupSafe==3.0.4
+matplotlib==3.11.2
+mpmath==1.3.0
+nbformat==5.11.1
+networkx==3.7
+numpy==2.5.5
+nvidia-cublas-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_cublas_cu12-12.8.4.1-py3-none-manylinux_2_27_x86_64.whl#sha256=8ac4e771d5a348c551b2a426eda6193c19aa630236b418086020df5ba9667142
+nvidia-cuda-cupti-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_cuda_cupti_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=ea0cb07ebda26bb9b29ba82cda34849e73c166c18162d3913575b0c9db9a6182
+nvidia-cuda-nvrtc-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl#sha256=a7756528852ef889772a84c6cd89d41dfa74667e24cca16bb31f8f061e3e9994
+nvidia-cuda-runtime-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_cuda_runtime_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=adade8dcbd0edf427b7204d480d6066d33902cab2a4707dcfc48a2d0fd44ab90
+nvidia-cudnn-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_cudnn_cu12-9.10.2.21-py3-none-manylinux_2_27_x86_64.whl#sha256=949452be657fa16687d0930933f032835951ef0892b37d2d53824d1a84dc97a8
+nvidia-cufft-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_cufft_cu12-11.3.3.83-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=4d2dd21ec0b88cf61b62e6b43564355e5222e4a3fb394cac0db101f2dd0d4f74
+nvidia-cufile-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_cufile_cu12-1.13.1.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=1d069003be650e131b21c932ec3d8969c1715379251f8d23a1860554b1cb24fc
+nvidia-curand-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_curand_cu12-10.3.9.90-py3-none-manylinux_2_27_x86_64.whl#sha256=b32331d4f4df5d6eefa0554c565b626c7216f87a06a4f56fab27c3b68a830ec9
+nvidia-cusolver-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_cusolver_cu12-11.7.3.90-py3-none-manylinux_2_27_x86_64.whl#sha256=4376c11ad263152bd50ea295c05370360776f8c3427b30991df774f9fb26c450
+nvidia-cusparse-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_cusparse_cu12-12.5.8.93-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=1ec05d76bbbd8b61b06a80e1eaf8cf4959c3d4ce8e711b65ebd0443bb0ebb13b
+nvidia-cusparselt-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl#sha256=f1bb701d6b930d5a7cea44c19ceb973311500847f81b634d802b7b539dc55623
+nvidia-nccl-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_nccl_cu12-2.27.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=ad730cf15cb5d25fe849c6e6ca9eb5b76db16a80f13f425ac68d8e2e55624457
+nvidia-nvjitlink-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_nvjitlink_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl#sha256=81ff63371a7ebd6e6451970684f916be2eab07321b73c9d244dc2b4da7f73b88
+nvidia-nvshmem-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_nvshmem_cu12-3.3.20-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=d00f26d3f9b2e3c3065be895e3059d6479ea5c638a3f38c9fec49b1b9dd7c1e5
+nvidia-nvtx-cu12 @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/nvidia_nvtx_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=5b17e2001cc0d751a5bc2c6ec6d26ad95913324a4adb86788c944f8ce9ba441f
+packaging==26.4
+pandas==3.1.2
+pillow==13.0.0
+platformdirs==4.14.9
+portalocker==4.4.2
+pyparsing==3.3.3
+python-dateutil==4.0.0
+PyYAML==6.0.4
+referencing==0.37.0
+rpds-py==2026.9.1
+safetensors==0.8.0
+setuptools==84.2.1
+sympy==1.14.0
+tabulate==0.10.0
+termcolor==3.4.0
+timm==1.0.31
+torch @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/torch-2.9.1%2Bcu128-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=7cb4018f4ce68b61fd3ef87dc1c4ca520731c7b5b200e360ad47b612d7844063
+torchvision @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/torchvision-0.24.1%2Bcu128-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=cf84eae1d2d12a7d261a7496eca00dd927b71792011b1e84d4162c950eb3201d
+tqdm==4.70.1
+traitlets==5.16.1
+triton @ file:///mnt/c/mnt/c/Users/GIA%20HAN/Documents/ChatGPT/XLAS%202/setup_cache/linux_wheels/triton-3.5.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=d2c6b915a03888ab931a9fd3e55ba36785e1fe70cbea0b40c6ef93b20fc85232
+truststore==0.10.5
+typing_extensions==4.16.0
+tzdata==2026.6
+yacs==0.1.8

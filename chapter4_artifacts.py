@@ -122,7 +122,7 @@ def main():
         complete=completed == 9 and all(summary.n_seeds == 3),
         rows=json.loads(summary.to_json(orient='records'))), ensure_ascii=False, indent=2, allow_nan=False), encoding='utf-8')
     table_lines = [r'\begin{table}[htbp]', r'\centering',
-                   r'\caption{Kết quả các lượt đã hoàn tất; xem cột số seed trước khi kết luận.}',
+                   (r'\caption{Kết quả chính: 100 epoch, trung bình và độ lệch chuẩn mẫu trên ba seed.}' if completed == 9 and all(summary.n_seeds == 3) else r'\caption{Kết quả tạm thời; xem cột số seed trước khi kết luận.}'),
                    r'\begin{tabular}{lrrrrr}', r'\hline',
                    r'Mô hình & Seed & Top-1 (\%) & Params (M) & GFLOPs & Latency (ms)' + r'\\', r'\hline']
     for row in summary.itertuples():

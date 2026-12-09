@@ -64,7 +64,7 @@ Báo cáo tạo `summary.csv`, `summary_scratch.csv`, `summary_pretrained.csv` v
 
 `tests/test_experiment.py` kiểm tra forward/backward CNN/CBAM/ViT, 8 vị trí CBAM có gradient, kiến trúc pretrained không tải mạng, split không trùng lặp, Top-k, chọn checkpoint theo validation, test chỉ chạy cuối, CSV, báo cáo PNG/PDF, Grad-CAM và notebook sạch outputs. Dữ liệu tổng hợp trong kiểm thử chỉ dùng xác minh pipeline, không phải số liệu thí nghiệm.
 
-Không đưa dataset, checkpoint, dữ liệu đăng nhập hoặc kết quả lớn vào Git. Các thí nghiệm GPU đầy đủ và tải pretrained weights cần chạy trên Colab/T4; xem `VALIDATION.md` để biết các bước đã thực sự kiểm tra.
+Không đưa dataset, checkpoint, dữ liệu đăng nhập hoặc kết quả lớn vào Git. Đợt GPU chính đã chạy đủ trong WSL; pretrained weights chưa được kiểm tra trong đợt này; xem `VALIDATION.md` để biết các bước đã thực sự kiểm tra.
 
 
 ## Đợt thí nghiệm Chương 4
@@ -72,3 +72,8 @@ Không đưa dataset, checkpoint, dữ liệu đăng nhập hoặc kết quả l
 Xem [CHAPTER4_RUN.md](CHAPTER4_RUN.md) và `chapter4/protocol.json` cho đợt CIFAR-10 toàn bộ train, 100 epoch × 3 seed. Môi trường được chọn là Ubuntu 24.04 trong WSL. `launch_chapter4_wsl.sh` chuẩn bị môi trường, kiểm tra CUDA và chạy đủ chín lượt; `chapter4_status.py` đọc tiến độ mà không cần import PyTorch. Không mở thêm launcher khi một đợt đang hoạt động.
 
 Nguồn LaTeX, Word/PDF phần dataset/cài đặt và hình ví dụ dữ liệu nằm trong `chapter4/`. `chapter4_artifacts.py` chỉ tạo bảng accuracy từ các lượt hoàn tất; bản chưa đủ ba seed được đánh dấu tạm thời. Xem mục ngày 08/12/2026 trong `VALIDATION.md` để phân biệt phần đã kiểm tra với phần đang chuẩn bị.
+
+
+## Kết quả chính đã hoàn tất — 09/12/2026
+
+Đủ 9 lượt × 100 epoch, ba seed mỗi mô hình. Top-1 test (trung bình ± độ lệch chuẩn mẫu): ResNet18 **94,55 ± 0,15%**, ResNet18+CBAM **94,21 ± 0,06%**, ViT-Tiny **81,56 ± 0,17%**. Xem `chapter4/ket_qua_chinh.csv`, `chapter4/chuong4_hoan_chinh.tex`, Word/PDF và thư mục hình. `chapter4/audit.json` ghi kiểm tra 900 epoch hoàn tất và đối chiếu số liệu. Các đoạn nhật ký chuẩn bị trong VALIDATION.md mang tính lịch sử.

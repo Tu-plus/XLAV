@@ -39,3 +39,12 @@ Giao thức được người dùng chốt: 100 epoch × 3 seed cho ResNet18, Re
 Windows Application Control chặn `torch/lib/shm.dll` với WinError 4551, nên không công bố kiểm tra CUDA Windows là thành công. Người dùng đã chọn Ubuntu 24.04 trong WSL; WSL xác nhận GPU RTX 5050 Laptop 8 GB. Tại thời điểm ghi mục này, pipeline đang chuẩn bị các wheel CUDA Linux; chưa có kết quả accuracy chính hoặc lượt 100 epoch hoàn tất. Launcher sẽ kiểm tra dependency, CUDA và bộ unittest mở rộng trước khi train; log WSL là nguồn xác nhận các kiểm tra đó.
 
 Bản Word dataset/cài đặt đã render bằng Word ở chế độ ẩn và kiểm tra từng trang, gồm bảng split, cấu hình optimizer, hình dữ liệu thật và footnote nguồn CIFAR. Không coi kiểm tra cú pháp hoặc việc tải thư viện là kiểm tra huấn luyện thành công.
+
+
+## Hoàn tất ngày 09/12/2026
+
+Đã xác minh 9 lượt thực tế, mỗi lượt 100 epoch và 45.000 ảnh train, đủ seed 0/1/2 cho ba mô hình. CUDA AMP forward/backward cả ba kiến trúc PASS; 13/13 unittest PASS trong WSL. Các đoạn trước là nhật ký lịch sử, không phải trạng thái hiện tại. Nhánh pretrained chưa được chạy trong đợt này. Kết quả cuối và môi trường khóa nằm trong chapter4/.
+
+PDF mới đã render bằng LibreOffice WSL với font Times của máy và kiểm tra cả 5 trang. Đã sửa ngắt bảng/chú thích; bản PDF cũ được thay thế. Các CSV runs_completed/history_completed chỉ chứa 9 lượt hoàn tất và đúng 900 epoch; loại bỏ các lượt bị ngắt.
+
+Rà soát cuối 09/12: 13/13 unittest PASS sau đồng bộ cấu hình ViT trong notebook và bộ xuất bảng. Kiểm tra độc lập mean/std và checkpoint PASS; PDF 5 trang đã kiểm tra bằng ảnh render, có số liệu thật đủ ba seed.
