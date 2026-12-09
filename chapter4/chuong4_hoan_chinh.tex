@@ -1,0 +1,65 @@
+\section{Bộ dữ liệu và quy trình tiền xử lý}
+\label{sec:dataset}
+Nghiên cứu sử dụng CIFAR-10, gồm 60.000 ảnh màu kích thước $32\times32$ thuộc 10 lớp. Tập huấn luyện gốc có 50.000 ảnh và tập kiểm tra có 10.000 ảnh; mỗi lớp có 6.000 ảnh trên toàn bộ dữ liệu \cite{krizhevsky2009learning}. Mười lớp gồm máy bay, ô tô, chim, mèo, hươu, chó, ếch, ngựa, tàu thủy và xe tải.
+
+Từ tập huấn luyện gốc, 5.000 ảnh được tách làm validation theo phương pháp phân tầng, cố định bằng \texttt{split\_seed=0}. Mỗi lớp có 4.500 ảnh train, 500 ảnh validation và 1.000 ảnh test. Cùng danh sách chỉ số train/validation được sử dụng cho mọi mô hình và seed. Tập test không tham gia lựa chọn cấu hình hoặc checkpoint.
+
+\begin{table}[htbp]
+\centering
+\caption{Phân chia CIFAR-10 trong thí nghiệm chính}
+\begin{tabular}{lrrr}\hline
+Tập & Số ảnh & Ảnh mỗi lớp & Vai trò\\\hline
+Train & 45.000 & 4.500 & Cập nhật trọng số\\
+Validation & 5.000 & 500 & Chọn checkpoint\\
+Test & 10.000 & 1.000 & Đánh giá cuối\\\hline
+\end{tabular}
+\end{table}
+
+Ảnh train được random crop kích thước $32\times32$ sau padding 4 pixel và lật ngang ngẫu nhiên với xác suất 0,5. Ảnh được chuyển từ uint8 sang tensor trong $[0,1]$, sau đó chuẩn hóa từng kênh theo $x'_c=(x_c-\mu_c)/\sigma_c$, với $\mu=(0,4914;0,4822;0,4465)$ và $\sigma=(0,2470;0,2435;0,2616)$. Validation và test chỉ được chuyển tensor và chuẩn hóa. Thí nghiệm chính không sử dụng resize 224, MixUp, CutMix hay augmentation riêng cho từng mô hình.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{chapter4/figures/cifar10_examples.pdf}
+\caption{Một mẫu validation cố định của mỗi lớp CIFAR-10. Ảnh được phóng lớn để hiển thị; đầu vào của mô hình vẫn là $32\times32$.}
+\end{figure}
+
+\section{Cài đặt và giao thức thí nghiệm}
+\label{sec:implementation}
+Bảng chính so sánh ba mô hình học từ đầu: ResNet18, ResNet18+CBAM và ViT-Tiny. ResNet18 dùng convolution stem $3\times3$, stride 1 và bỏ max-pooling đầu vào. CBAM được gắn sau convolution thứ hai và BatchNorm của cả tám residual block, trước phép cộng với nhánh tắt. ViT-Tiny dùng patch $4\times4$, tạo 64 patch token và một class token, embedding 192, 12 transformer block và 3 attention head. Đầu ra của cả ba mô hình gồm 10 logit. Nhánh pretrained không thuộc bảng chính.
+
+Mỗi mô hình được cấu hình huấn luyện trên toàn bộ 45.000 ảnh train trong 100 epoch với batch size 128, lần lượt theo ba seed $\{0,1,2\}$. CNN dùng SGD, momentum 0,9, learning rate ban đầu 0,05 và weight decay $5\times10^{-4}$. ViT dùng AdamW, learning rate $3\times10^{-4}$ và weight decay 0,05. Tất cả mô hình dùng cross-entropy và cosine annealing với $T_{\max}=100$, không warm-up. Các optimizer khác nhau được khai báo để tránh diễn giải kết quả như phép so sánh chỉ thay đổi kiến trúc.
+
+Môi trường đích là Ubuntu 24.04 trong WSL trên Windows, GPU NVIDIA GeForce RTX 5050 Laptop 8 GB và PyTorch CUDA. Phiên bản thư viện, bộ nhớ GPU và cấu hình thực tế được ghi trong \texttt{results/chapter4\_main/environment.json}. Huấn luyện sử dụng AMP FP16; GradScaler thực hiện scale gradient. Validation áp dụng cùng AMP cho cả ba mô hình; test và latency chạy FP32. DataLoader dùng hai worker, pinned memory và persistent worker; CPU sử dụng bốn luồng. Seed Python, NumPy, PyTorch và worker được cố định; cuDNN benchmark tắt và chế độ convolution deterministic bật. Khả năng tái lập không được hiểu là đồng nhất từng bit giữa mọi môi trường phần cứng và phiên bản thư viện.
+
+Checkpoint được chọn bằng validation Top-1 cao nhất; nếu bằng nhau giữ epoch sớm hơn. Sau 100 epoch, nạp lại checkpoint đã chọn rồi đánh giá test một lần. Việc tạo confusion matrix và Grad-CAM sau đó chỉ phục vụ phân tích mô hình đã cố định, không dùng để điều chỉnh huấn luyện. Lưu từng lần chạy trong \texttt{runs.csv}, từng epoch trong \texttt{history.csv}, cùng state dict và thông tin checkpoint.
+
+Top-1 là tỷ lệ dự đoán đúng lớp có logit lớn nhất. Độ chính xác được tổng hợp thành trung bình và độ lệch chuẩn mẫu trên ba seed. Dòng chỉ có một seed được đánh dấu kết quả tạm, không suy diễn độ ổn định. Params là tổng số tham số mô hình. FLOPs được đo bằng fvcore với quy ước một multiply-add là một FLOP; danh sách toán tử chưa được hỗ trợ được lưu để làm rõ phần chi phí chưa đếm. Latency đo batch 1, FP32, sau 10 lượt warm-up và lấy trung bình 50 lượt suy luận có đồng bộ CUDA, trên cùng GPU. Thời gian train mỗi epoch không bao gồm validation.
+
+Các hình phục vụ phân tích gồm ví dụ dữ liệu, train loss, validation Top-1 theo epoch, test Top-1 trung bình và độ lệch chuẩn, test Top-1 theo GFLOPs, confusion matrix trên seed 0 và Grad-CAM của ResNet18+CBAM. Seed 0 được cố định trước khi xem test để chọn hình minh họa. Mô hình CNN có CBAM được nạp từ checkpoint đã huấn luyện; Grad-CAM giải thích lớp dự đoán, không được đồng nhất với mặt nạ attention trực tiếp của CBAM.
+
+\section{Kết quả và bàn luận}
+\begin{table}[htbp]
+\centering
+\caption{Kết quả chính: 100 epoch, trung bình và độ lệch chuẩn mẫu trên ba seed.}
+\begin{tabular}{lrrrrr}
+\hline
+Mô hình & Seed & Top-1 (\%) & Params (M) & GFLOPs & Latency (ms)\\
+\hline
+resnet18 & 3 & $94.55 \pm 0.15$ & 11.174 & 0.5567 & 1.900\\
+vit\_tiny\_scratch & 3 & $81.56 \pm 0.17$ & 5.363 & 0.3667 & 4.162\\
+resnet18\_cbam & 3 & $94.21 \pm 0.06$ & 11.264 & 0.5571 & 5.772\\
+\hline
+\end{tabular}
+\end{table}
+
+ResNet18 đạt Top-1 cao nhất trong cấu hình khảo sát. CBAM không cải thiện trung bình so với baseline; ViT-Tiny dùng ít tham số hơn nhưng có Top-1 thấp hơn. Không suy rộng kết quả sang mọi kiến trúc vì optimizer khác nhau và chỉ khảo sát CIFAR-10.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{chapter4/figures/validation_top1.pdf}
+\caption{Validation Top-1 theo epoch, vùng tô là độ lệch chuẩn giữa ba seed.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{chapter4/figures/test_top1.pdf}
+\caption{Test Top-1 trung bình và độ lệch chuẩn mẫu.}
+\end{figure}
