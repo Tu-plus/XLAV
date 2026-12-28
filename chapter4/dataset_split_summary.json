@@ -1,0 +1,45 @@
+{
+  "dataset": "cifar10",
+  "split_seed": 0,
+  "val_fraction": 0.1,
+  "n_train": 45000,
+  "n_val": 5000,
+  "n_test": 10000,
+  "train_per_class": [
+    4500,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500,
+    4500
+  ],
+  "val_per_class": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+  ],
+  "classes": [
+    "airplane",
+    "automobile",
+    "bird",
+    "cat",
+    "deer",
+    "dog",
+    "frog",
+    "horse",
+    "ship",
+    "truck"
+  ],
+  "archive_md5": "c58f30108f718f92721af3b95e74349a"
+}

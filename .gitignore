@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+data/
+results/
+attention-module/
+*.pth
+*.pt
+*.ckpt
+
+setup_cache/
+setup_*.log
+chapter4/chapter4_raw.docx
+chapter4/rendered/
+.venv-wsl/
+chapter4/launcher_pid.txt
