@@ -2,7 +2,8 @@
   "modified_original_files": [
     "Method.tex",
     "Implementation.tex",
-    "generate_features.py"
+    "generate_features.py",
+    "RelatedWorks.tex"
   ],
   "sha256": {
     ".gitignore": "15b7a396f84fdc59d803cfeef9c159d964f797e402ad807002ead7c9a2281698",
@@ -16,7 +17,7 @@
     "RA_SOAT_TV1.md": "ec88063849327d5ad98e5d4de3d6070098f6c4c29dbd976a0e5fe0d183f6ccd7",
     "README_TV3.md": "b8e93cafb76129d76ea46bcab00b52c5c0a51b582c61ea18ad2bd83f4b5707c5",
     "References.tex": "6697a96fbdee7caf55798a83f137347871139d252bc5a34a5e47168e962256c8",
-    "RelatedWorks.tex": "aa43f4896d3bbb787fafbabedf1e89cae8f2e624359cc0fa51a8ea0eb644bbe3",
+    "RelatedWorks.tex": "7e68e536d6db9da6aa26c5d5a962db7540fc7c016930d4bef01b7c6a7cd9d22d",
     "evidence/audit.json": "6efd8e842c67a2f042f15fc1e4d0616506c972c1526481495a223c7dc3d8704c",
     "evidence/environment.json": "9313f383dcc6787deff24199299aac8de0cdea8112bedc52fb10525b8229bfcb",
     "evidence/history_completed.csv": "6bc18b434f6a74db07ddbda0167ff6d63d3c4e5047fe3c39b6e248d8d0fe4db5",
@@ -44,5 +45,6 @@
     "tables/tab41.tex": "0db87a34bfda087561280db0659230ccb69d7ad617d199dc070fc06e1a1fe0fc",
     "tables/tab42.tex": "373fc302a09ee5d22c2d27016fbac7acb7df952aeb7d892691caae93c65db695",
     "tools/verify_tv3.py": "7bef6dd2486edb4b37c04e10580249f1a0502918c3a857e38f0627216260a6dc"
-  }
+  },
+  "notes": "RelatedWorks.tex: trailing whitespace cleanup only. Hashes describe local ZIP source bytes."
 }
