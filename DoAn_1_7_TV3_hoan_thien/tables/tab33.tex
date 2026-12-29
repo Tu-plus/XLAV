@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption{Ảnh hưởng của cách sắp xếp hai mô-đun attention, ResNet-50, ImageNet-1K \cite{ref2}.}\label{tab:3.3}
+\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Cấu hình} & \textbf{Top-1 err. (\%)} & \textbf{Top-5 err. (\%)} \\
+\midrule
+Chỉ kênh (SE) & 23,14 & 6,70 \\
+Kênh $\to$ không gian & \textbf{22,66} & \textbf{6,31} \\
+Không gian $\to$ kênh & 22,78 & 6,42 \\
+Kênh \& không gian song song & 22,95 & 6,59 \\
+\bottomrule
+\end{tabular}
+\end{table}

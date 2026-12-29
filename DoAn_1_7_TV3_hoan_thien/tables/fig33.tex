@@ -1,0 +1,6 @@
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw,align=center,inner sep=4pt}]
+\node (a) {Đầu vào}; \node[right=of a] (b) {Conv--BN}; \node[right=of b] (c) {CBAM}; \node[right=of c] (d) {$+$}; \node[right=of d] (e) {ReLU}; \draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e); \draw[->] (a.south) -- ++(0,-0.45) -| (d.south);
+\end{tikzpicture}
+\caption{CBAM tích hợp trong một ResBlock của ResNet: attention kênh $\mathbf{M_c}$ rồi attention không gian $\mathbf{M_s}$ được áp dụng trên đầu ra tích chập, trước phép cộng với shortcut \cite{ref2}.}\label{fig:3.3}
+\end{figure}

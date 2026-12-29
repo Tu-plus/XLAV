@@ -1,0 +1,42 @@
+% Biên dịch bằng XeLaTeX (Overleaf: Menu > Compiler > XeLaTeX), chạy 2 lần
+\documentclass[12pt,a4paper]{report}
+\usepackage{fontspec}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,array,booktabs,longtable,float,enumitem,fancyhdr,titlesec,caption,indentfirst,cite}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\linespread{1.25}
+\setlength{\parindent}{17pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{3em}
+\captionsetup{labelsep=colon,font=normalsize}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\titleformat{\chapter}[display]{\normalfont\Large\bfseries\centering}{\chaptertitlename\ \thechapter}{10pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{0pt}{24pt}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Đồ án 1.7}
+\fancyhead[R]{\small CBAM và Vision Transformer}
+\fancyfoot[C]{\thepage}
+\begin{document}
+\hypersetup{pageanchor=false}\input{FrontMatter}
+\clearpage
+\pagenumbering{arabic}
+\input{Overview}
+\input{RelatedWorks}
+\input{Method}
+\input{Implementation}
+\input{Conclusion}
+\input{References}
+\end{document}

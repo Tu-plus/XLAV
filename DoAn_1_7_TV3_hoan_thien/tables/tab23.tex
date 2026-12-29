@@ -1,0 +1,20 @@
+\begin{table}[H]
+\centering
+\caption{Khuyết điểm còn tồn đọng theo công đoạn và khía cạnh cần cải thiện.}\label{tab:2.3}
+\small
+\begin{tabular}{L{1.7cm}L{8.0cm}L{1.7cm}L{2.8cm}}
+\toprule
+\textbf{Công đoạn} & \textbf{Khuyết điểm còn tồn đọng} & \textbf{Nguồn} & \textbf{Cần cải thiện} \\
+\midrule
+CĐ1 & Hiệu quả dữ liệu của ViT phụ thuộc vào kiến trúc, quy mô dữ liệu, tiền huấn luyện và chiến lược tối ưu hóa. Dù các nghiên cứu như DeiT, AugReg và SAM đã cải thiện khả năng huấn luyện trong những điều kiện ít dữ liệu hơn so với thiết lập gốc, việc cân bằng giữa độ chính xác, chi phí tính toán và tài nguyên huấn luyện vẫn là vấn đề cần đánh giá theo từng cấu hình cụ thể. & \cite{ref5,ref6,ref9} & Độ chính xác khi dữ liệu hạn chế \\
+\midrule
+CĐ2 (CNN) & Các cơ chế attention trong CNN có đánh đổi giữa khả năng biểu diễn và chi phí tính toán: Channel Attention dùng global pooling không bảo toàn tường minh tọa độ trong vector tổng hợp, còn Spatial Attention của CBAM dùng convolution $7\times7$ nên phạm vi tương tác trực tiếp bị giới hạn; mức cải thiện top-1 thường khiêm tốn (khoảng 1,5–2,3 điểm trên ResNet-50) và phụ thuộc vào backbone, dữ liệu, tác vụ & \cite{ref1,ref2,ref4} & Độ chính xác (nhưng chi phí đã thấp) \\
+\midrule
+CĐ2 (ViT) & Self-attention toàn cục tốn $O(N^2)$; ít thiên kiến quy nạp nên tầng thấp khó học tính cục bộ khi ít dữ liệu & \cite{ref8,ref14,ref15} & Độ phức tạp tính toán và hiệu quả dữ liệu \\
+\midrule
+CĐ3 & Chưng cất cần thêm mạng thầy; token [class] và GAP cho biểu diễn vị trí khác nhau & \cite{ref6,ref15} & Độ phức tạp huấn luyện \\
+\midrule
+Đánh giá & Các công bố gốc dùng điều kiện khác nhau; trong phạm vi tài liệu khảo sát, thiếu so sánh đối chứng giữa CNN nền, CNN tích hợp CBAM và ViT dưới cùng một thiết lập chuẩn hóa & Bảng~\ref{tab:2.2} & Tính công bằng của so sánh \\
+\bottomrule
+\end{tabular}
+\end{table}

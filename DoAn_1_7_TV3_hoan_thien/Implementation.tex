@@ -1,0 +1,149 @@
+\chapter{Cài đặt và thử nghiệm}\label{ch:4}
+\section{Mục đích thử nghiệm}\label{sec:4.1}
+Thí nghiệm đo mức thay đổi khi thêm CBAM vào ResNet18 với cùng cấu hình huấn luyện. Phép so sánh với ViT-Tiny học từ đầu xem xét độ chính xác, số tham số, chi phí tính toán và độ trễ trong cùng ngân sách 100 epoch. Đợt chạy sử dụng một kích thước tập huấn luyện, vì vậy không đo mức độ nhạy với lượng dữ liệu. Ngoài phép so sánh trên, một thí nghiệm ablation riêng (Mục~\ref{sec:cbam-ablation}) tách đóng góp của channel attention và spatial attention trong CBAM.
+\section{Bộ dữ liệu và quy trình tiền xử lý}
+\label{sec:4.2}
+Nghiên cứu sử dụng CIFAR-10, gồm 60.000 ảnh màu kích thước $32\times32$ thuộc 10 lớp. Tập huấn luyện gốc có 50.000 ảnh và tập kiểm tra có 10.000 ảnh; mỗi lớp có 6.000 ảnh trên toàn bộ dữ liệu \cite{krizhevsky2009learning}. Mười lớp gồm máy bay, ô tô, chim, mèo, hươu, chó, ếch, ngựa, tàu thủy và xe tải. CIFAR-10 được tuyển chọn và gán nhãn thủ công từ tập 80 Million Tiny Images, trong đó mỗi ảnh mang duy nhất một nhãn lớp ứng với đối tượng chính trong khung hình. Dù số lượng mẫu cân bằng giữa các lớp, bộ dữ liệu vẫn có nhiều thách thức: độ phân giải thấp ($32\times32$) làm mờ chi tiết và đường biên vật thể; đối tượng biến thiên mạnh về tư thế, góc chụp, tỷ lệ và nền ảnh; nhiều cặp lớp có ngoại hình gần nhau dễ gây nhầm lẫn như mèo–chó, ô tô–xe tải hay máy bay–chim
+
+Từ tập huấn luyện gốc, 5.000 ảnh được tách làm validation theo phương pháp phân tầng, cố định bằng \texttt{split\_seed=0}. Mỗi lớp có 4.500 ảnh train, 500 ảnh validation và 1.000 ảnh test. Cùng danh sách chỉ số train/validation được sử dụng cho mọi mô hình và seed. Tập test không tham gia lựa chọn cấu hình hoặc checkpoint.
+
+\input{tables/tab41}
+
+Ảnh train được random crop kích thước $32\times32$ sau padding 4 pixel và lật ngang ngẫu nhiên với xác suất 0,5. Ảnh được chuyển từ uint8 sang tensor trong $[0,1]$, sau đó chuẩn hóa từng kênh theo $x'_c=(x_c-\mu_c)/\sigma_c$, với $\mu=(0,4914;0,4822;0,4465)$ và $\sigma=(0,2470;0,2435;0,2616)$. Validation và test chỉ được chuyển tensor và chuẩn hóa. Thí nghiệm chính không sử dụng resize 224, MixUp, CutMix hay augmentation riêng cho từng mô hình.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/cifar10_examples.pdf}
+\caption{Một mẫu validation cố định của mỗi lớp CIFAR-10. Ảnh được phóng lớn để hiển thị; đầu vào của mô hình vẫn là $32\times32$.}
+\end{figure}
+
+
+\section{Cài đặt}\label{sec:4.3}
+\subsection{Môi trường và công cụ}\label{sec:4.3.1}
+Thí nghiệm chạy trên Ubuntu 24.04 trong WSL2 với NVIDIA GeForce RTX 5050 Laptop GPU 8 GB, Python 3.12, PyTorch 2.9.1+cu128, torchvision 0.24.1+cu128, CUDA 12.8 và timm 1.0.31. Huấn luyện dùng AMP FP16 và GradScaler. Validation dùng AMP, còn kiểm thử và đo suy luận dùng FP32. DataLoader dùng hai worker, pinned memory và persistent workers. Các seed của Python, NumPy và PyTorch được cố định, cuDNN benchmark tắt và chế độ tích chập deterministic bật.
+
+Riêng thí nghiệm ablation CBAM chạy trên Google Colab với NVIDIA Tesla T4, PyTorch 2.14.1+cu130, timm 1.0.32 và AMP FP16.
+\subsection{Mã nguồn tận dụng và mã nguồn tự viết}\label{sec:4.3.2}
+Nhóm dùng backbone ResNet và BasicBlock của torchvision \cite{torchvisioncode}, sửa stem thành tích chập $3\times3$ stride 1 và bỏ max-pooling đầu vào. Trong \texttt{models\_cnn.py}, nhóm cài CBAM theo Woo và cộng sự \cite{ref2,cbamcode} trước phép cộng shortcut của cả tám BasicBlock. Hai nhánh pooling trung bình và cực đại dùng chung MLP giảm chiều với $r=16$. Nhánh không gian dùng tích chập $7\times7$ và BatchNorm trước sigmoid.
+
+Nhóm cấu hình ViT-Tiny bằng timm \cite{timmcode,ref5} trong \texttt{models\_vit.py}. Ảnh $32\times32$ được chia thành 64 patch $4\times4$. Mạng có 12 block, 3 head và embedding 192 chiều. Cả ba mô hình trả về 10 logit và khởi tạo ngẫu nhiên. Nhóm tự viết quy trình chia dữ liệu, huấn luyện, chọn checkpoint, tổng hợp và trực quan hóa. Mã và cấu hình được lưu tại \url{https://github.com/Tu-plus/XLAV/tree/Han}.
+\subsection{Siêu tham số huấn luyện}\label{sec:4.3.3}
+Mỗi mô hình chạy 100 epoch với batch 128 trên toàn bộ 45.000 ảnh train và ba seed 0, 1, 2. ResNet18 và ResNet18+CBAM dùng SGD momentum 0,9, learning rate 0,05 và weight decay $5\times10^{-4}$. ViT-Tiny dùng AdamW, learning rate $3\times10^{-4}$ và weight decay 0,05. Cả ba dùng cross-entropy và cosine annealing với $T_{\max}=100$, không warm-up. Checkpoint được chọn theo Top-1 validation cao nhất, ưu tiên epoch sớm hơn nếu hòa. Tập test được đánh giá sau khi chọn checkpoint.
+\section{Độ đo đánh giá}\label{sec:4.4}
+Top-1 là tỷ lệ ảnh có nhãn thật đứng đầu theo logit. Top-5 tính tỷ lệ ảnh có nhãn thật trong năm lớp đứng đầu. Cross-entropy $-\log p_y$ tối ưu xác suất lớp đúng và có thể giảm ngay cả khi thứ hạng lớp dự đoán chưa thay đổi. Top-1 được báo cáo theo trung bình và độ lệch chuẩn mẫu trên ba seed. Params là tổng số tham số. fvcore đếm một phép nhân-cộng là một FLOP, với đầu vào $1\times3\times32\times32$. Các phép như reduction, sigmoid và softmax có thể bị bỏ qua và được ghi trong CSV. Latency đo trên cùng GPU với batch 1, FP32, 10 lượt warm-up và 50 lượt đo có đồng bộ CUDA. Thời gian mỗi epoch chỉ tính vòng train.
+\section{Kết quả định lượng}\label{sec:4.5}
+\input{tables/tab42}
+Chín lượt hoàn tất gồm 900 epoch. Top-1 theo seed 0/1/2 lần lượt là 94,43/94,71/94,50\% cho ResNet18, 94,28/94,16/94,20\% cho ResNet18+CBAM và 81,73/81,55/81,39\% cho ViT-Tiny. Thời gian train mỗi epoch trung bình lần lượt khoảng 15,05 s, 21,97 s và 14,56 s. Số liệu mỗi seed và lịch sử từng epoch nằm trong thư mục \texttt{evidence}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.87\linewidth]{figures/training_loss.pdf}
+\caption{Cross-entropy trên train theo epoch. Vùng tô biểu diễn một độ lệch chuẩn giữa các seed.}\label{fig:loss}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.87\linewidth]{figures/validation_top1.pdf}
+\caption{Top-1 trên validation theo epoch. Vùng tô biểu diễn một độ lệch chuẩn giữa các seed.}\label{fig:val}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.87\linewidth]{figures/acc_vs_flops_scratch.pdf}
+\caption{Top-1 trên test theo số GFLOPs mà fvcore đếm được.}\label{fig:flops}
+\end{figure}
+
+\subsection{Thí nghiệm ablation CBAM}\label{sec:cbam-ablation}
+Thí nghiệm này so sánh bốn cấu hình: ResNet18 gốc, chỉ channel attention (CA), chỉ spatial attention (SA) và CBAM đầy đủ. Backbone là ResNet18 của timm với stem $3\times3$ stride 1, không max-pooling. Các mô-đun attention được cài trong \texttt{models\_cnn.py} và gắn trước phép cộng shortcut của cả tám BasicBlock. CA dùng MLP chung với $r=16$; SA dùng tích chập $7\times7$, BatchNorm và sigmoid; CBAM áp dụng CA rồi đến SA. Bản cài đặt này (timm, MLP không có bias) khác bản ở thí nghiệm chính (torchvision, MLP có bias) nên số tham số của cấu hình CBAM chênh nhẹ (11,2618M so với 11,264M).
+
+Quy trình ở đây khác thí nghiệm chính: mỗi cấu hình chạy 50 epoch trên đủ 50.000 ảnh train, một seed (seed 0), không tách validation. Kết quả báo cáo là của epoch cuối. Tập test được đánh giá sau mỗi epoch để vẽ đường học nhưng không dùng để chọn checkpoint. Augmentation, chuẩn hóa, batch 128, SGD (momentum 0,9, learning rate 0,05, weight decay $5\times10^{-4}$) giống cấu hình CNN ở Mục~\ref{sec:4.3.3}, với cosine annealing $T_{\max}=50$. Vì vậy, số liệu trong Bảng~\ref{tab:cbam-ablation} chỉ nên so sánh với nhau, không so trực tiếp với kết quả 100 epoch ở trên.
+
+\begin{table}[H]\centering
+\caption{Ablation CBAM trên CIFAR-10 (50 epoch, seed 0, Tesla T4).}\label{tab:cbam-ablation}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\hline
+Cấu hình & Top-1 (\%) & $\Delta$ Top-1 & Top-5 (\%) & Params (M) & GFLOPs & s/epoch & Latency (ms)\\
+\hline
+ResNet18 & 93,90 & 0,00 & 99,84 & 11,1740 & 0,5567 & 24,5 & 2,16\\
+ResNet18 + CA & 93,71 & $-0{,}19$ & 99,84 & 11,2610 & 0,5571 & 28,9 & 4,69\\
+ResNet18 + SA & 93,75 & $-0{,}15$ & 99,80 & 11,1748 & 0,5569 & 29,8 & 3,85\\
+ResNet18 + CBAM & 93,24 & $-0{,}66$ & 99,83 & 11,2618 & 0,5574 & 34,6 & 6,57\\
+\hline
+\end{tabular}}
+\end{table}
+
+Cả ba biến thể attention đều có Top-1 thấp hơn baseline, trong đó CBAM đầy đủ thấp nhất. CA làm tăng khoảng 0,087 triệu tham số, còn SA chỉ tăng khoảng 0,0008 triệu. GFLOPs do fvcore đếm gần như không đổi, nhưng latency của CA, SA và CBAM lần lượt bằng khoảng 2,2, 1,8 và 3,0 lần baseline. Latency được đo lại trong cùng một phiên Colab (Tesla T4), với batch 1, FP32, 10 lượt warm-up và 50 lượt đo, lấy trung vị của 5 vòng. Do việc huấn luyện được chia trên hai phiên Colab, thời gian mỗi epoch chỉ mang tính tham khảo. Độ chính xác test được tính với AMP FP16, và chế độ deterministic của cuDNN không được bật.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\linewidth]{figures/ablation_cbam_cifar10.pdf}
+\caption{Top-1 trên test của bốn cấu hình ablation. Trục tung không bắt đầu từ 0.}\label{fig:cbam-ablation}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.85\linewidth]{figures/curve_top1_cbam_cifar10.pdf}
+\caption{Top-1 trên test theo epoch của bốn cấu hình ablation.}\label{fig:cbam-curve}
+\end{figure}
+
+\section{Bản đồ đặc trưng và trực quan hóa attention}\label{sec:4.6}
+\subsection{ResNet18+CBAM}
+Dùng ảnh test chỉ số 0 và checkpoint seed 0 ở epoch 93. Trích tensor đầu vào $F$ và đầu ra $F''$ của CBAM ở block cuối stage 2, trước phép cộng shortcut. Mỗi tensor có 128 kênh trên lưới $16\times16$. Để tóm tắt các kênh, tại mỗi vị trí hiển thị $\sqrt{\frac{1}{C}\sum_c F_{cij}^2}$ và dùng cùng thang màu trước và sau CBAM. Hai hình khác hiển thị trực tiếp trọng số sigmoid theo kênh và theo vị trí. Giá trị gate nằm trong $[0,1]$. Chúng thay đổi mức giữ lại tương đối của các đặc trưng. Biểu đồ RMS gộp các kênh và làm mất dấu của từng activation.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/cbam_features.pdf}
+\caption{Cùng một ảnh đầu vào, RMS của feature map trước và sau CBAM trên cùng thang màu, và spatial gate trên thang 0 đến 1.}\label{fig:cbam-fm}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.76\linewidth]{figures/cbam_channels.pdf}
+\caption{128 trọng số channel gate của cùng ảnh và block.}\label{fig:cbam-ch}
+\end{figure}
+
+Trên mẫu này, mô hình dự đoán đúng lớp mèo và spatial gate nằm trong khoảng 0,591 đến 0,765. Khoảng giá trị này khá hẹp, cho thấy ở block được khảo sát, mức phân biệt giữa các vị trí không lớn. Đây là quan sát trên một ảnh và một block.
+
+\subsection{ViT-Tiny}
+Checkpoint seed 0 ở epoch 86 dự đoán đúng lớp mèo trên ảnh minh họa. Phân tích dùng cùng ảnh test. Lấy đầu ra các block 1, 6 và 12, bỏ class token, giữ 64 patch token, mỗi token có 192 chiều. Tính RMS trên chiều embedding rồi sắp xếp về lưới $8\times8$ theo thứ tự patch ban đầu. Các block dùng chung thang màu để so sánh độ lớn activation. Giá trị RMS biểu diễn cường độ đặc trưng ở token. Nó không xác định token nào quyết định lớp dự đoán.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/vit_features.pdf}
+\caption{RMS của patch token ở block 1, 6 và 12 của ViT-Tiny trên cùng thang màu.}\label{fig:vit-fm}
+\end{figure}
+
+\subsection{Grad-CAM và Attention Rollout}
+Grad-CAM \cite{gradcam} dùng gradient của logit lớp dự đoán đối với activation ở residual block cuối. Attention Rollout \cite{rollout} lấy trung bình trọng số giữa các head, cộng ma trận đơn vị cho đường residual, chuẩn hóa theo hàng rồi nhân các ma trận qua các block. Bản đồ lấy hàng class token và các cột patch token. Grad-CAM phụ thuộc lớp đích. Rollout trong thiết lập này không dùng gradient hoặc lớp đích. Cả hai là minh họa định tính, không xác nhận quan hệ nhân quả hay khả năng định vị đối tượng.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.54\linewidth]{figures/gradcam_cbam_seed0.png}
+\caption{Grad-CAM của ResNet18+CBAM trên bốn ảnh test đầu tiên.}\label{fig:cam}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.54\linewidth]{figures/attention_rollout_vit_seed0.png}
+\caption{Attention Rollout của ViT-Tiny trên bốn ảnh test đầu tiên.}\label{fig:roll}
+\end{figure}
+
+Trên bốn ảnh test chỉ số 0, 1, 2, 3, nhãn thật lần lượt là mèo (3), tàu thủy (8), tàu thủy (8), máy bay (0). ViT-Tiny seed 0 dự đoán lần lượt 3, 8, 8, 9; vì vậy ảnh cuối là trường hợp nhầm máy bay thành xe tải (9). Đối chiếu dự đoán trực tiếp từ checkpoint epoch 86 được lưu trong \texttt{evidence/tv3\_verification.json}. Rollout thể hiện đường truyền attention qua các block, không thể hiện riêng bằng chứng cho lớp xe tải và không chứng minh vùng nào gây ra lỗi. Một trường hợp sai giúp minh họa giới hạn mô hình, nhưng chưa đủ kết luận cặp máy bay--xe tải là lỗi phổ biến trên toàn bộ test.
+
+Về phép tính, với $\bar A_\ell$ là attention trung bình trên các head ở block $\ell$, đặt $R_\ell=\mathrm{RowNormalize}(\bar A_\ell+I)$, $J_0=I$ và $J_\ell=R_\ell J_{\ell-1}$. Bản đồ lấy hàng class token của $J_{12}$, bỏ cột class token, đưa 64 giá trị về lưới $8\times8$, nội suy bilinear lên $32\times32$ rồi chuẩn hóa min--max riêng từng ảnh. Mô hình ở chế độ eval nên dropout tắt. Phép cộng $I$ xấp xỉ đường residual của attention; cách này không mô hình hóa đầy đủ biến đổi của MLP và LayerNorm. Vì thang màu được chuẩn hóa theo từng ảnh, không so sánh trực tiếp độ lớn tuyệt đối giữa các ảnh.
+
+
+Hình~\ref{fig:cam-compare} đến từ thí nghiệm ablation, so sánh ResNet18 và ResNet18+CBAM (checkpoint epoch 50, seed 0) trên sáu ảnh test đầu tiên, với Grad-CAM tính theo nhãn thật ở block cuối. Cả hai mô hình đều dự đoán đúng sáu ảnh. Ở ảnh máy bay và ảnh ếch thứ hai, vùng nổi bật của hai mô hình khá giống nhau. Ở ảnh tàu thứ hai (\#2), vùng nổi bật của CBAM lệch về mép phải ảnh. Ở ảnh mèo, cả hai đều tập trung trên con vật. Các quan sát này không cho thấy CBAM định vị đối tượng tốt hơn một cách nhất quán.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{figures/gradcam_comparison_cifar10.pdf}
+\caption{Grad-CAM của ResNet18 và ResNet18+CBAM trên sáu ảnh test đầu tiên (thí nghiệm ablation).}\label{fig:cam-compare}
+\end{figure}
+
+\section{Bàn luận}\label{sec:4.7}
+\textbf{RQ1: CBAM thay đổi độ chính xác và chi phí ra sao?} Trong cấu hình đã chạy, ResNet18 đạt Top-1 trung bình 94,55\%, còn ResNet18+CBAM đạt 94,21\%, thấp hơn khoảng 0,33 điểm phần trăm. CBAM thấp hơn ở cả ba seed, nhưng ba seed chưa đủ để khái quát. Đổi lại, số tham số tăng khoảng 0,090 triệu, latency tăng từ 1,90 lên 5,77 ms (khoảng 3 lần) và thời gian train mỗi epoch tăng từ 15,05 lên 21,97 s. Như vậy, trong thí nghiệm này CBAM không mang lại lợi ích về độ chính xác để bù cho chi phí tăng thêm. Số FLOPs chỉ ghi các toán tử được hỗ trợ và không phản ánh chi phí kernel hay truy cập bộ nhớ, nên không đủ để dự đoán latency.
+
+\textbf{Giả thuyết về việc CBAM không cải thiện.} Kết quả không lặp lại mức cải thiện mà Woo và cộng sự báo cáo trên ImageNet \cite{ref2}; hai thiết lập khác nhau về dữ liệu, độ phân giải và quy trình huấn luyện. Một số nguyên nhân có thể, chưa được kiểm chứng:
+\begin{itemize}
+\item Với đầu vào $32\times32$, feature map ở hai stage cuối chỉ còn $8\times8$ và $4\times4$. Tích chập $7\times7$ khi đó bao phủ phần lớn hoặc toàn bộ bản đồ, có thể làm giảm khả năng chọn lọc theo vị trí.
+\item ResNet18 nền đã đạt khoảng 94,5\%, nên khoảng còn lại để cải thiện nhỏ.
+\item Siêu tham số được dùng chung cho hai mạng và không tinh chỉnh riêng cho CBAM.
+\end{itemize}
+Thí nghiệm ablation (Mục~\ref{sec:cbam-ablation}) cho thấy dùng riêng CA hoặc SA cũng không vượt baseline ($-0{,}19$ và $-0{,}15$ điểm phần trăm), còn kết hợp cả hai giảm nhiều hơn ($-0{,}66$). Vì chỉ có một seed và các chênh lệch nhỏ, chưa thể kết luận nhánh nào gây ra mức giảm, hay hai nhánh tương tác bất lợi với nhau.
+
+\textbf{RQ3: Bản đồ attention cho biết điều gì?} Ở ảnh mèo, vùng nổi bật của Grad-CAM nằm ở nền nhiều hơn trên con mèo (Hình~\ref{fig:cam}). Do đó, hình này không cho thấy CBAM giúp mạng tập trung vào đối tượng, dù dự đoán đúng. Grad-CAM được tính ở block cuối với lưới rất thô và chỉ được xem trên vài ảnh, nên không đủ để kết luận chung về khả năng định vị. Ở Hình~\ref{fig:cam-compare} (checkpoint và cài đặt khác), vùng nổi bật lại nằm trên con mèo, nên quan sát này không ổn định giữa hai thiết lập.
+
+\textbf{Dấu hiệu overfitting của ViT.} Ở epoch 100, train loss của ViT-Tiny theo seed 0/1/2 lần lượt là 0,00918/0,01156/0,01094, trong khi Top-1 validation là 81,24/81,42/80,66\%. Trung bình train loss khoảng 0,01056 và validation Top-1 khoảng 81,11\%. Các giá trị này lấy từ \texttt{history\_completed.csv}. Loss train nhỏ trong khi độ chính xác validation còn hạn chế cho thấy mô hình khớp train tốt nhưng tổng quát hóa yếu hơn CNN trong cấu hình này (Hình~\ref{fig:loss}, \ref{fig:val}). Đây là dấu hiệu overfitting; log hiện có không đủ xác định riêng ảnh hưởng của lượng dữ liệu, regularization hoặc optimizer. Bảng kết quả test sử dụng checkpoint tốt nhất theo validation ở epoch 86/85/84, không dùng trọng số epoch 100.
+
+\textbf{RQ2: ViT-Tiny so với CNN.} ViT-Tiny ít tham số và GFLOPs được đếm hơn baseline nhưng thấp hơn khoảng 12,99 điểm phần trăm Top-1 và có latency 4,16 ms. Kết quả thuộc cấu hình scratch trên CIFAR-10. Công bố ViT gốc khảo sát thiết lập dữ liệu và tiền huấn luyện khác \cite{ref5,ref9}. Việc dùng optimizer khác nhau giữa CNN và ViT, chỉ ba seed, một GPU và một bộ dữ liệu giới hạn kết luận. Nghiên cứu không đo ảnh hưởng của pretraining hoặc kích thước tập train. Đồng thời, các hình attention chỉ minh họa một số ảnh đã chọn theo chỉ số cố định.

@@ -1,0 +1,71 @@
+{
+  "checkpoint": "/mnt/c/mnt/c/Users/GIA HAN/Documents/ChatGPT/XLAS 2/results/chapter4_main/vit_tiny_scratch_cifar10_s0_5ddbe2b17e4a.pth",
+  "epoch": 86,
+  "test_indices": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "labels": [
+    3,
+    8,
+    8,
+    0
+  ],
+  "predictions": [
+    3,
+    8,
+    8,
+    9
+  ],
+  "rollout_shape": [
+    4,
+    32,
+    32
+  ],
+  "top1_mean": 81.55666666666667,
+  "top1_sample_std": 0.17009801096230945,
+  "last_epochs": [
+    {
+      "run_id": "vit_tiny_scratch_cifar10_s0_5ddbe2b17e4a",
+      "protocol_id": "14ed6149192865ff",
+      "model": "vit_tiny_scratch",
+      "dataset": "cifar10",
+      "seed": "0",
+      "epoch": "100",
+      "lr": "7.401594514025999e-08",
+      "train_loss": "0.009182465591695574",
+      "val_top1": "81.24",
+      "val_top5": "98.18",
+      "epoch_sec": "14.802446075000262"
+    },
+    {
+      "run_id": "vit_tiny_scratch_cifar10_s1_328b61a83bd4",
+      "protocol_id": "14ed6149192865ff",
+      "model": "vit_tiny_scratch",
+      "dataset": "cifar10",
+      "seed": "1",
+      "epoch": "100",
+      "lr": "7.401594514025999e-08",
+      "train_loss": "0.011556617441442278",
+      "val_top1": "81.42",
+      "val_top5": "97.98",
+      "epoch_sec": "14.976934350999727"
+    },
+    {
+      "run_id": "vit_tiny_scratch_cifar10_s2_d39243ac6ba8",
+      "protocol_id": "14ed6149192865ff",
+      "model": "vit_tiny_scratch",
+      "dataset": "cifar10",
+      "seed": "2",
+      "epoch": "100",
+      "lr": "7.401594514025999e-08",
+      "train_loss": "0.010938448224796189",
+      "val_top1": "80.66",
+      "val_top5": "98.0",
+      "epoch_sec": "13.340473475999715"
+    }
+  ],
+  "training_performed": false
+}

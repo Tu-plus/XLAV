@@ -1,0 +1,8 @@
+\begin{table}[htbp]\centering\small
+\caption{Kết quả trên 10.000 ảnh kiểm thử. Top-1 là trung bình và độ lệch chuẩn mẫu trên ba seed.}\label{tab:4.2}
+\begin{tabular}{lrrrrr}\toprule
+Mô hình & Top-1 (\%) & Top-5 (\%) & Params (M) & GFLOPs & ms/ảnh \\\midrule
+ResNet18 & $94,55 \pm 0,15$ & 99,81 & 11,174 & 0,5567 & 1,90 \\
+ResNet18+CBAM & $94,21 \pm 0,06$ & 99,76 & 11,264 & 0,5571 & 5,77 \\
+ViT-Tiny & $81,56 \pm 0,17$ & 98,29 & 5,363 & 0,3667 & 4,16 \\
+\bottomrule\end{tabular}\end{table}

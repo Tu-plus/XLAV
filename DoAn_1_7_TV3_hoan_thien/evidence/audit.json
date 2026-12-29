@@ -1,0 +1,10 @@
+{
+  "completed_runs": 9,
+  "completed_epochs": 900,
+  "unique_seeds_per_model": 3,
+  "checkpoints_present": true,
+  "summary_recomputed": true,
+  "document_pages_reviewed": 5,
+  "pdf_updated": true,
+  "interrupted_runs_excluded": true
+}

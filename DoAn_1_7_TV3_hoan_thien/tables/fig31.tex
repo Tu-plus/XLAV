@@ -1,0 +1,12 @@
+\begin{figure}[H]\centering
+\begin{tikzpicture}[b/.style={draw=blue!60!black,rounded corners,align=center,text width=5.4cm,fill=blue!6,font=\small},>=Stealth]
+\node[b,text width=6.5cm] (a) {\textbf{CĐ1.} Ảnh đầu vào và tiền xử lý};
+\node[b,below left=7mm and -2.9cm of a] (l) {\textbf{CĐ2. CNN + CBAM}\\Các khối tích chập tích hợp CBAM\\Channel attention\\$\to$ Spatial attention};
+\node[b,below right=7mm and -2.9cm of a] (r) {\textbf{CĐ2. ViT}\\Patch embedding + vị trí\\Transformer encoder\\với Self-Attention};
+\node[b,below=6mm of l] (l3) {\textbf{CĐ3. Phân loại}\\Pooling + bộ phân loại\\Softmax $\to$ nhãn dự đoán};
+\node[b,below=6mm of r] (r3) {\textbf{CĐ3. Phân loại}\\Token [CLS] + bộ phân loại\\Softmax $\to$ nhãn dự đoán};
+\draw[->] (a.south) -- ++(0,-3mm) -| (l.north); \draw[->] (a.south) -- ++(0,-3mm) -| (r.north);
+\draw[->] (l)--(l3); \draw[->] (r)--(r3);
+\end{tikzpicture}
+\caption{Hai nhánh mô hình khảo sát. CNN cơ sở dùng để đối chứng có cùng backbone với nhánh CNN + CBAM và bỏ các mô-đun CBAM.}\label{fig:3.1}
+\end{figure}

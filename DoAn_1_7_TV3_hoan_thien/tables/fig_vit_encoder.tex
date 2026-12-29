@@ -1,0 +1,18 @@
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[node distance=0.48cm, every node/.style={font=\small},
+ b/.style={draw,rounded corners,align=center,minimum width=5.7cm,minimum height=0.70cm},
+ a/.style={-{Stealth},thick}]
+\node[b] (in) {$Z_{\ell-1}$: $65\times192$};
+\node[b,below=of in] (ln1) {LayerNorm};
+\node[b,below=of ln1] (att) {MHSA: 3 head, mỗi head 64 chiều};
+\node[b,below=of att] (add1) {$U_\ell=Z_{\ell-1}+\mathrm{MHSA}(\mathrm{LN}(Z_{\ell-1}))$};
+\node[b,below=of add1] (ln2) {LayerNorm};
+\node[b,below=of ln2] (mlp) {MLP: $192\longrightarrow768\longrightarrow192$, GELU};
+\node[b,below=of mlp] (add2) {$Z_\ell=U_\ell+\mathrm{MLP}(\mathrm{LN}(U_\ell))$};
+\foreach \x/\y in {in/ln1,ln1/att,att/add1,add1/ln2,ln2/mlp,mlp/add2}
+  \draw[a] (\x)--(\y);
+\draw[a] (in.east)--++(1.0,0)|-(add1.east);
+\draw[a] (add1.west)--++(-1.0,0)|-(add2.west);
+\end{tikzpicture}
+\caption{Một encoder block ViT-Tiny dạng pre-norm. Kích thước bỏ qua chiều batch. Chuỗi đi qua 12 block, LayerNorm cuối và đầu phân loại trên class token.}\label{fig:tv3-encoder}
+\end{figure}

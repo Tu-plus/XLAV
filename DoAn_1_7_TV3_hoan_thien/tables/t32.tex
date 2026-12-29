@@ -1,0 +1,16 @@
+\begin{table}[H]
+\centering
+\caption{So sánh các cách tính attention không gian (đặt sau mô-đun attention kênh), ResNet-50, ImageNet-1K \cite{ref2}.}\label{tab:3.2}
+\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Cấu hình} & \textbf{Top-1 err. (\%)} & \textbf{Top-5 err. (\%)} \\
+\midrule
+Chỉ attention kênh & 22.80 & 6.52 \\
++ spatial (conv $1\times1$, $k=3$) & 22.96 & 6.64 \\
++ spatial (conv $1\times1$, $k=7$) & 22.90 & 6.47 \\
++ spatial (avg \& max, $k=3$) & 22.68 & 6.41 \\
++ spatial (avg \& max, $k=7$) & \textbf{22.66} & \textbf{6.31} \\
+\bottomrule
+\end{tabular}
+\end{table}

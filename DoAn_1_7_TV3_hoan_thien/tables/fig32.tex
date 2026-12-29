@@ -1,0 +1,6 @@
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4mm,every node/.style={draw,align=center,inner sep=4pt}]
+\node (a) {Đặc trưng $F$}; \node[right=of a] (b) {Gate kênh}; \node[right=of b] (c) {Gate không gian}; \node[right=of c] (d) {$F^{\prime\prime}$}; \draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d);
+\end{tikzpicture}
+\caption{Tổng quan CBAM: feature map được tinh chỉnh tuần tự qua mô-đun attention kênh và mô-đun attention không gian \cite{ref2}.}\label{fig:3.2}
+\end{figure}

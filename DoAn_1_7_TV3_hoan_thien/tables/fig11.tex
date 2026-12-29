@@ -1,0 +1,16 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,minimum height=1.6cm,text width=2.3cm,fill=blue!6},d/.style={b,dashed,fill=orange!8,minimum height=1.1cm},>=Stealth]
+\node[b,fill=gray!10] (x) {Ảnh đầu\\vào $\mathbf{x}$\\$H\times W\times 3$};
+\node[b,right=6mm of x] (a) {\textbf{CĐ1}\\Tiền xử lý\\và biểu diễn\\đầu vào};
+\node[b,right=6mm of a] (c) {\textbf{CĐ2}\\Trích xuất\\đặc trưng\\có attention};
+\node[b,right=6mm of c] (e) {\textbf{CĐ3}\\Phân loại};
+\node[b,fill=gray!10,right=6mm of e,text width=1.3cm] (o) {$\mathbf{p},\hat{y}$};
+\node[d,below=10mm of c] (u) {Cập nhật\\tham số $\theta$};
+\node[d,below=10mm of e] (l) {Hàm mất\\mát $L(\mathbf{p},y)$};
+\node[d,below=10mm of o] (y) {Nhãn thật $y$\\(chỉ khi\\huấn luyện)};
+\draw[->] (x)--(a); \draw[->] (a)--(c); \draw[->] (c)--(e); \draw[->] (e)--(o);
+\draw[->,dashed] (e)--node[right]{$\mathbf{p}$}(l); \draw[->,dashed] (y)--(l); \draw[->,dashed] (l)--(u); \draw[->,dashed] (u)--(c);
+\end{tikzpicture}}
+\caption{Framework chung của hệ thống phân loại ảnh. Nét liền: luồng dự đoán (giai đoạn kiểm thử); nét đứt: giai đoạn huấn luyện dùng nhãn thật và hàm mất mát để cập nhật tham số.}\label{fig:1.1}
+\end{figure}
