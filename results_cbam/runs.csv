@@ -1,0 +1,5 @@
+run_id,time,model,dataset,seed,epochs,batch,lr,optimizer,amp,subset,params_M,gflops,top1,top5,sec_per_epoch,latency_ms,gpu,torch,timm
+resnet18_cifar10_s0_1222_082125,2026-12-22 08:43:57,resnet18,cifar10,0,50,128,0.05,sgd,True,,11.174,0.5567,93.9,99.84,24.5,3.49,Tesla T4,2.14.1+cu130,1.0.32
+resnet18_ca_cifar10_s0_1222_084359,2026-12-22 09:10:22,resnet18_ca,cifar10,0,50,128,0.05,sgd,True,,11.261,0.5571,93.71,99.84,28.9,5.52,Tesla T4,2.14.1+cu130,1.0.32
+resnet18_sa_cifar10_s0_1222_111131,2026-12-22 11:38:40,resnet18_sa,cifar10,0,50,128,0.05,sgd,True,,11.1748,0.5569,93.75,99.8,29.8,4.23,Tesla T4,2.14.1+cu130,1.0.32
+resnet18_cbam_cifar10_s0_1222_113842,2026-12-22 12:10:03,resnet18_cbam,cifar10,0,50,128,0.05,sgd,True,,11.2618,0.5574,93.24,99.83,34.6,7.05,Tesla T4,2.14.1+cu130,1.0.32

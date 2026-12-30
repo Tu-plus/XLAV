@@ -1,0 +1,5 @@
+model,top1_mean,top1_std,top5_mean,n_runs,params_M,gflops,sec_per_epoch,latency_ms,delta_top1
+resnet18,93.9,,99.84,1,11.174,0.5567,24.5,3.49,0.0
+resnet18_ca,93.71,,99.84,1,11.261,0.5571,28.9,5.52,-0.19
+resnet18_sa,93.75,,99.8,1,11.1748,0.5569,29.8,4.23,-0.15
+resnet18_cbam,93.24,,99.83,1,11.2618,0.5574,34.6,7.05,-0.66
