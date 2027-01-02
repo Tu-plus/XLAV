@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\caption{So sánh các cách tính attention kênh trên ResNet-50, ImageNet-1K \cite{ref2}. Sai số càng thấp càng tốt.}\label{tab:3.1}
+\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Cấu hình} & \textbf{Top-1 err. (\%)} & \textbf{Top-5 err. (\%)} \\
+\midrule
+ResNet-50 (baseline) & 24.56 & 7.50 \\
++ AvgPool (tương đương SE) & 23.14 & 6.70 \\
++ MaxPool & 23.20 & 6.83 \\
++ AvgPool \& MaxPool & \textbf{22.80} & \textbf{6.52} \\
+\bottomrule
+\end{tabular}
+\end{table}

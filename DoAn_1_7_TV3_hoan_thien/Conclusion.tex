@@ -1,0 +1,103 @@
+% =====================================================================
+%  CHƯƠNG 5 - KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+%  Thay thế file Conclusion.tex. Không cần thêm package vào main.
+% =====================================================================
+
+% --- 1) SỐ LIỆU LẤY TỪ CHƯƠNG 4 --------------------------------------
+% Chương 4 đổi số thì chỉ sửa ở đây (nhớ sửa cả Tóm tắt trong FrontMatter).
+\newcommand{\topRes}{94,55}      % Top-1 ResNet18 (%)
+\newcommand{\topCbam}{94,21}     % Top-1 ResNet18+CBAM (%)
+\newcommand{\topVit}{81,56}      % Top-1 ViT-Tiny (%)
+\newcommand{\giamCbam}{0,33}     % ResNet18 trừ CBAM (tính từ số chưa làm tròn)
+\newcommand{\giamVit}{12,99}     % ResNet18 trừ ViT-Tiny
+\newcommand{\latRes}{1,90}       % ms/ảnh
+\newcommand{\latCbam}{5,77}
+\newcommand{\latVit}{4,16}
+\newcommand{\tangParam}{0,8}     % CBAM so với ResNet18: tham số (%)
+\newcommand{\tangFlops}{0,08}    % CBAM so với ResNet18: FLOPs fvcore đếm (%)
+\newcommand{\tangTrain}{46}      % CBAM so với ResNet18: thời gian train/epoch (%)
+\newcommand{\parRes}{11,17}      % triệu tham số
+\newcommand{\parVit}{5,36}
+% Ablation (50 epoch, seed 0, Tesla T4): mức giảm Top-1 so với ResNet18
+\newcommand{\giamCA}{0,19}
+\newcommand{\giamSA}{0,15}
+\newcommand{\giamCbamAbl}{0,66}
+
+% --- 2) SỐ THỨ TỰ BẢNG/HÌNH/MỤC Ở CHƯƠNG KHÁC ------------------------
+% Khớp với bản PDF 68 trang. Nếu chèn thêm bảng/hình/mục ở chương trước thì sửa tại đây,
+% hoặc thay bằng \ref{...}, ví dụ: \newcommand{\soBangKQ}{\ref{tab:ketqua}}
+\newcommand{\soBangKQ}{4.2}        % bảng kết quả chính
+\newcommand{\soBangAblation}{4.3}  % ablation CBAM
+\newcommand{\soMucAblation}{4.5.1} % thí nghiệm ablation
+\newcommand{\soHinhLoss}{4.2}      % loss trên train
+\newcommand{\soHinhVal}{4.3}       % Top-1 trên validation
+\newcommand{\soHinhGate}{4.7}      % feature map trước/sau CBAM và spatial gate
+\newcommand{\soHinhGradcam}{4.10}  % Grad-CAM
+\newcommand{\soHinhRollout}{4.11}  % Attention Rollout
+\newcommand{\soHinhSoSanh}{4.12}  % Grad-CAM ResNet18 và ResNet18+CBAM
+\newcommand{\soBangImagenet}{3.5}  % kết quả ImageNet của CBAM
+\newcommand{\soMucRQ}{1.3.6}       % câu hỏi nghiên cứu
+\newcommand{\soMucBanLuan}{4.7}    % bàn luận
+
+% =====================================================================
+\chapter{Kết luận và hướng phát triển}\label{ch:5}
+
+\section{Kết luận}\label{sec:5.1}
+
+Đồ án khảo sát hai cách đưa attention vào bài toán phân loại ảnh: channel--spatial attention của CBAM, gắn thêm vào mạng CNN, và self-attention, thành phần cốt lõi của Vision Transformer. Nhóm đã hệ thống hóa các công trình liên quan theo ba công đoạn của framework chung, trình bày nguyên lý của hai cơ chế, rồi cài đặt và so sánh ResNet18, ResNet18+CBAM và ViT-Tiny trên CIFAR-10. Trong thí nghiệm chính, ba mô hình đều học từ đầu, dùng chung cách chia dữ liệu, tiền xử lý, số epoch và bộ độ đo. Một thí nghiệm ablation riêng xem xét từng thành phần của CBAM. Từ kết quả ở Bảng~\soBangKQ, Bảng~\soBangAblation{} và phần bàn luận ở Mục~\soMucBanLuan, có thể trả lời ba câu hỏi nghiên cứu đã đặt ra ở Mục~\soMucRQ{} như sau.
+
+\textbf{RQ1: CBAM cải thiện độ chính xác bao nhiêu và tốn thêm chi phí gì?} Trong thiết lập đã thử, CBAM không cải thiện độ chính xác. Top-1 trung bình trên ba seed là \topCbam\%, thấp hơn ResNet18 (\topRes\%) khoảng \giamCbam{} điểm phần trăm. Số tham số chỉ tăng khoảng \tangParam\% và số FLOPs đếm được tăng khoảng \tangFlops\%, nhưng độ trễ suy luận tăng từ \latRes{} lên \latCbam{} ms mỗi ảnh và thời gian huấn luyện mỗi epoch tăng khoảng \tangTrain\%.
+
+Thí nghiệm ablation (Mục~\soMucAblation) cho kết quả cùng chiều. Khi chỉ dùng channel attention hoặc chỉ dùng spatial attention, Top-1 thấp hơn ResNet18 lần lượt \giamCA{} và \giamSA{} điểm phần trăm; khi dùng cả hai, mức giảm là \giamCbamAbl{} điểm. Do mỗi cấu hình chỉ chạy một seed, các chênh lệch này chưa đủ để kết luận nhánh nào gây ra mức giảm. Về chi phí, chỉ một nhánh đã làm độ trễ cao gấp khoảng 2 lần ResNet18, còn CBAM đầy đủ cao gấp khoảng 3 lần. Mức gấp 3 lần này xuất hiện ở cả hai thí nghiệm, dù được đo trên hai GPU khác nhau.
+
+Kết quả trên không phủ nhận công bố gốc: trên ImageNet-1K, Woo và cộng sự cũng chỉ ghi nhận mức giảm lỗi Top-1 0,33 điểm với ResNet-18, nhỏ hơn nhiều so với ResNet-50 (Bảng~\soBangImagenet) \cite{ref2}. Lợi ích của CBAM vì vậy có thể thay đổi theo mạng nền và dữ liệu, cần được kiểm tra lại trên từng bài toán.
+
+\textbf{RQ2: ViT thể hiện ra sao so với CNN khi dữ liệu nhỏ?} ViT-Tiny đạt Top-1 \topVit\%, thấp hơn ResNet18 khoảng \giamVit{} điểm phần trăm. Đến cuối quá trình huấn luyện, loss trên tập train của ViT-Tiny đã gần 0 trong khi Top-1 trên validation dừng ở khoảng 81\% (Hình~\soHinhLoss{} và~\soHinhVal). Mô hình khớp được tập train nhưng tổng quát hóa kém hơn CNN. Điều này phù hợp với nhận định rằng ViT ít thiên kiến quy nạp về ảnh nên cần nhiều dữ liệu hơn hoặc cần tiền huấn luyện \cite{ref5,ref9}, tuy thí nghiệm chưa kiểm chứng trực tiếp nguyên nhân này. ViT-Tiny có ít tham số hơn (\parVit{} so với \parRes{} triệu) và ít FLOPs hơn ResNet18, nhưng độ trễ đo được lại cao hơn (\latVit{} so với \latRes{} ms).
+
+\textbf{RQ3: Các mô hình tập trung vào vùng nào trên ảnh?} Với ResNet18+CBAM ở thí nghiệm chính, vùng nổi bật của Grad-CAM phủ lên vật thể ở hai ảnh tàu và ảnh máy bay, nhưng nằm ở nền nhiều hơn ở ảnh mèo, dù cả bốn ảnh đều được dự đoán đúng (Hình~\soHinhGradcam). Khi đặt cạnh ResNet18 trong thí nghiệm ablation (Hình~\soHinhSoSanh), hai mô hình có vùng nổi bật khá giống nhau ở một số ảnh, còn ở một ảnh tàu, vùng nổi bật của CBAM lệch về mép ảnh. Ở ảnh mèo, cả hai lại tập trung trên con vật, khác với quan sát ở thí nghiệm chính. Như vậy, các hình này không cho thấy CBAM định vị đối tượng tốt hơn một cách nhất quán, và bản đồ có thể thay đổi giữa các lần huấn luyện.
+
+Vùng nổi bật của Attention Rollout ở ViT-Tiny cũng không luôn trùng với vật thể (Hình~\soHinhRollout). Ở block CBAM được khảo sát trên ảnh mèo, spatial gate chỉ nằm trong khoảng 0,591 đến 0,765 (Hình~\soHinhGate), tức là mức phân biệt giữa các vị trí không lớn. Bản đồ đặc trưng, gate của CBAM, Grad-CAM và Attention Rollout biểu diễn những đại lượng khác nhau nên không so sánh trực tiếp với nhau được. Chúng giúp quan sát mô hình, nhưng chưa đủ để giải thích vì sao mô hình đưa ra dự đoán.
+
+Nhìn chung, với ảnh nhỏ, dữ liệu vừa phải và huấn luyện từ đầu, ResNet18 là lựa chọn cân bằng nhất trong ba mô hình đã thử: độ chính xác cao nhất và độ trễ thấp nhất. Thí nghiệm cũng cho thấy số tham số và FLOPs không đủ để dự đoán tốc độ thực tế. Cả ResNet18+CBAM và ViT-Tiny đều chậm hơn ResNet18, dù mô hình đầu có FLOPs gần như không đổi và mô hình sau có FLOPs thấp hơn. Khi cân nhắc thêm một mô-đun attention, cần đo độ trễ trên chính thiết bị sẽ triển khai.
+
+\section{Hạn chế}\label{sec:5.2}
+
+Các kết luận trên gắn với phạm vi thí nghiệm và còn những hạn chế sau:
+
+\begin{itemize}
+  \item \textbf{Dữ liệu.} Thí nghiệm chỉ dùng CIFAR-10 với ảnh $32\times32$, 10 lớp và số ảnh mỗi lớp bằng nhau. Tập này chưa đại diện cho ảnh độ phân giải cao, phân loại mịn hay dữ liệu mất cân bằng. Với 10 lớp, Top-5 của cả ba mô hình đều trên 98\% nên ít có giá trị phân biệt.
+  \item \textbf{Điều kiện huấn luyện.} CNN dùng SGD còn ViT-Tiny dùng AdamW, và siêu tham số không được tinh chỉnh riêng cho từng mô hình. ViT-Tiny cũng không dùng warm-up hay các phép tăng cường dữ liệu mạnh thường đi kèm khi huấn luyện ViT \cite{ref6,ref9}. Vì vậy không thể quy toàn bộ khoảng cách giữa ViT-Tiny và CNN cho kiến trúc.
+  \item \textbf{Phạm vi của ablation.} Mỗi cấu hình ablation chỉ chạy một seed với 50 epoch, trên đủ 50.000 ảnh train và không tách validation. Bản cài đặt CBAM cũng khác nhẹ so với thí nghiệm chính. Vì vậy hai nhóm số liệu không so sánh trực tiếp với nhau được, và ảnh hưởng của từng nhánh attention chưa được xác định chắc chắn.
+  \item \textbf{Độ tin cậy thống kê.} Trong thí nghiệm chính, mỗi mô hình chỉ có ba seed trên một cách chia train/validation cố định. ResNet18+CBAM thấp hơn ResNet18 ở cả ba seed, nhưng chênh lệch nhỏ và số lần chạy chưa đủ để khái quát.
+  \item \textbf{Đo chi phí.} fvcore bỏ qua một số phép toán, trong đó có phép gộp và sigmoid của CBAM, softmax của ViT. Độ trễ chỉ được đo với batch size 1, và báo cáo chưa nêu độ dao động giữa các lần đo. Riêng ViT-Tiny mới được đo trên một GPU.
+  \item \textbf{Trực quan hóa.} Các bản đồ chỉ được xem trên bốn đến sáu ảnh đầu tiên của tập test và đánh giá bằng mắt, chưa có độ đo định lượng.
+\end{itemize}
+
+
+\section{Hướng phát triển}\label{sec:5.3}
+
+Bảng~\ref{tab:c5-huongphattrien} nêu các hướng phát triển ứng với ba công đoạn của framework và phần đánh giá, kèm khía cạnh mà mỗi hướng nhằm cải thiện.
+
+\begin{table}[!htbp]
+\centering
+\caption{Hướng phát triển theo từng công đoạn của hệ thống.}
+\label{tab:c5-huongphattrien}
+\small
+\begin{tabular}{L{1.9cm}L{4.0cm}L{5.6cm}L{2.7cm}}
+\toprule
+Công đoạn & Vấn đề còn lại & Hướng thực hiện & Nhằm cải thiện \\
+\midrule
+CĐ1: Tiền xử lý và biểu diễn & ViT-Tiny khớp tập train nhưng tổng quát hóa kém & Thêm MixUp, CutMix, warm-up; so sánh học từ đầu với tiền huấn luyện \cite{ref6,ref9}; thay đổi số ảnh train & Độ chính xác khi ít dữ liệu \\
+\addlinespace
+CĐ2: CBAM & Không tăng độ chính xác, kể cả khi dùng riêng từng nhánh; độ trễ gấp khoảng 3 lần & Lặp lại ablation với nhiều seed theo quy trình của thí nghiệm chính; giảm nhân $7\times7$ ở các stage cuối; chỉ gắn CBAM ở một số stage & Độ chính xác và độ trễ \\
+\addlinespace
+CĐ2: cơ chế thay thế & Chưa so sánh với các cơ chế ra đời sau & Thử ECA-Net \cite{ref3} và Coordinate Attention \cite{ref4} trong CNN; ConViT \cite{ref7} và Swin \cite{ref8} trong nhánh Transformer & Độ chính xác và chi phí tính toán \\
+\addlinespace
+CĐ3: Phân loại & ResNet18 dùng gộp trung bình toàn cục, ViT-Tiny dùng class token & Thử gộp trung bình các patch token cho ViT-Tiny để hai nhánh có đầu phân loại giống nhau hơn & Tính công bằng của so sánh \\
+\addlinespace
+Đánh giá & Một tập dữ liệu, ít seed, ít ảnh minh họa & Thêm CIFAR-100 và ảnh độ phân giải cao; tăng số seed; đo độ trễ với nhiều batch size và thiết bị; định lượng mức trùng giữa bản đồ và vật thể & Độ tin cậy của kết luận \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trong các hướng trên, có hai thí nghiệm nên được ưu tiên. Thứ nhất là lặp lại ablation với ít nhất ba seed theo đúng quy trình của thí nghiệm chính, đồng thời thử nhân tích chập nhỏ hơn $7\times7$ ở các stage cuối. Kết quả sẽ cho biết mức giảm của từng nhánh có ổn định không, và kiểm tra giả thuyết ở Mục~\soMucBanLuan{} rằng nhân $7\times7$ quá lớn so với feature map $8\times8$ và $4\times4$. Thứ hai là huấn luyện ba mô hình với nhiều kích thước tập train và bổ sung cấu hình ViT tiền huấn luyện. Thí nghiệm này kiểm tra giả thuyết ở RQ2 rằng khoảng cách giữa ViT và CNN có liên quan đến lượng dữ liệu. Sau đó, việc lặp lại trên CIFAR-100 và ảnh độ phân giải cao sẽ cho biết các kết luận của đồ án còn đúng đến đâu ngoài CIFAR-10.

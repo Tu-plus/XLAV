@@ -1,0 +1,30 @@
+\begin{table}[H]
+\centering
+\caption{Kết quả phân loại ImageNet-1K (sai số single-crop, \%) \cite{ref2}.}\label{tab:3.4}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Kiến trúc} & \textbf{Tham số} & \textbf{GFLOPs} & \textbf{Top-1 err.} & \textbf{Top-5 err.} \\
+\midrule
+ResNet-18 & 11,69M & 1,814 & 29,60 & 10,55 \\
++ SE & 11,78M & 1,814 & 29,41 & 10,22 \\
++ CBAM & 11,78M & 1,815 & 29,27 & 10,09 \\
+\midrule
+ResNet-34 & 21,80M & 3,664 & 26,69 & 8,60 \\
++ SE & 21,96M & 3,664 & 26,13 & 8,35 \\
++ CBAM & 21,96M & 3,665 & 25,99 & 8,24 \\
+\midrule
+ResNet-50 & 25,56M & 3,858 & 24,56 & 7,50 \\
++ SE & 28,09M & 3,860 & 23,14 & 6,70 \\
++ CBAM & 28,09M & 3,864 & 22,66 & 6,31 \\
+\midrule
+ResNet-101 & 44,55M & 7,570 & 23,38 & 6,88 \\
++ SE & 49,33M & 7,575 & 22,35 & 6,19 \\
++ CBAM & 49,33M & 7,581 & 21,51 & 5,69 \\
+\midrule
+MobileNet & 4,23M & 0,569 & 31,39 & 11,51 \\
++ SE & 5,07M & 0,570 & 29,97 & 10,63 \\
++ CBAM & 5,07M & 0,576 & 29,01 & 9,99 \\
+\bottomrule
+\end{tabular}
+\end{table}

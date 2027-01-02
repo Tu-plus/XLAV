@@ -1,0 +1,82 @@
+\begin{titlepage}
+\centering
+{\bfseries ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\par TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN\par KHOA CÔNG NGHỆ THÔNG TIN\par}
+\vspace{2.5cm}
+{\Large\bfseries ĐỒ ÁN MÔN HỌC\par}
+Môn: Xử lý ảnh số và video số\par
+\vspace{1.5cm}
+{\Large\bfseries ĐỒ ÁN 1.7\par}
+\vspace{5mm}
+{\LARGE\bfseries KHẢO SÁT CƠ CHẾ CHANNEL–SPATIAL ATTENTION DỰA TRÊN CBAM TRONG MẠNG CNN VÀ CƠ CHẾ SELF-ATTENTION TRONG VISION TRANSFORMER CHO BÀI TOÁN PHÂN LOẠI ẢNH\par}
+\vfill
+Giảng viên hướng dẫn: PGS.TS. Lý Quốc Ngọc\par
+\vspace{5mm}
+Nhóm thực hiện: Nhóm 3T\par
+1. Trần Ngọc Thanh Tú \quad 24120152 (nhóm trưởng)\par
+2. Trịnh Kim Mai \quad 24120199\par
+3. Trần Ngọc Gia Hân \quad 24120178\par
+\vfill
+TP. Hồ Chí Minh, tháng 12/2026
+\end{titlepage}
+\pagenumbering{roman}\hypersetup{pageanchor=true}
+\tableofcontents
+
+\chapter*{Phân công công việc}\addcontentsline{toc}{chapter}{Phân công công việc}
+\begin{table}[H]\centering\caption{Phân công công việc của nhóm.}
+\begin{tabular}{L{3cm}L{2.5cm}L{5cm}L{3cm}}\toprule
+\textbf{Thành viên} & \textbf{MSSV} & \textbf{Công việc} & \textbf{Mức đóng góp}\\\midrule
+Trần Ngọc Thanh Tú & 24120152 & Nhóm trưởng. Chương 1, 2, 5; khung thí nghiệm chung; ghép báo cáo, theo dõi tiến độ; so sánh và bàn luận ở Chương 4 (cùng nhóm) & 100\% \\\addlinespace
+Trịnh Kim Mai & 24120199 & Phần CBAM ở Chương 3 và 4; mã nguồn nhánh CNN, ablation CBAM và Grad-CAM; so sánh và bàn luận ở Chương 4 (cùng nhóm) & 100\% \\\addlinespace
+Trần Ngọc Gia Hân & 24120178 & Phần ViT ở Chương 3 và 4; mã nguồn nhánh ViT và Attention Rollout; so sánh và bàn luận ở Chương 4 (cùng nhóm) & 100\% \\
+\bottomrule\end{tabular}\end{table}
+
+\chapter*{Đánh giá thành viên}\addcontentsline{toc}{chapter}{Đánh giá thành viên}
+\begin{table}[H]\centering\caption{Đánh giá mức độ hoàn thành công việc của thành viên.}
+\begin{tabular}{L{2.4cm}L{2cm}L{2.7cm}L{3.2cm}L{2.6cm}}\toprule
+\textbf{Thành viên} & \textbf{MSSV} & \textbf{Hoàn thành (\%)} & \textbf{Chất lượng / tiến độ} & \textbf{Nhận xét}\\\midrule
+Trần Ngọc Thanh Tú & 24120152 & Chờ điền & Chờ điền & Chờ điền\\
+Trịnh Kim Mai & 24120199 & Chờ điền & Chờ điền & Chờ điền\\
+Trần Ngọc Gia Hân & 24120178 & Chờ điền & Chờ điền & Chờ điền\\
+\bottomrule\end{tabular}\end{table}
+Mức hoàn thành được đánh giá trên nhiệm vụ đã giao cho từng người; không đồng nhất với tỷ lệ đóng góp trong Bảng 1. Nhóm thống nhất tiêu chí và điền số liệu sau khi đối chiếu sản phẩm thực tế.
+
+\chapter*{Lời cảm ơn}\addcontentsline{toc}{chapter}{Lời cảm ơn}
+Nhóm cảm ơn giảng viên và các bạn đã hỗ trợ quá trình thực hiện đồ án.
+
+\chapter*{Tóm tắt}\addcontentsline{toc}{chapter}{Tóm tắt}
+Đồ án khảo sát attention theo kênh và không gian của CBAM trong mạng tích chập và self-attention trong Vision Transformer cho phân loại ảnh. Nhóm triển khai ba mô hình khởi tạo ngẫu nhiên gồm ResNet18, ResNet18+CBAM và ViT-Tiny trên CIFAR-10. Tập huấn luyện, validation và test lần lượt gồm 45.000, 5.000 và 10.000 ảnh. Mỗi mô hình được huấn luyện 100 epoch với ba seed và chọn checkpoint theo Top-1 validation. Trên tập test, Top-1 trung bình lần lượt là 94,55\%, 94,21\% và 81,56\%. ResNet18 đạt độ chính xác cao nhất trong cấu hình đã thử, còn ViT-Tiny có ít tham số nhất. CBAM làm tăng độ trễ đo được và không cải thiện Top-1 trung bình. Báo cáo trình bày thêm đường cong học, bản đồ đặc trưng trung gian, trọng số attention của CBAM, Grad-CAM và Attention Rollout. Các kết quả định lượng và hình minh họa được phân tích trong giới hạn của một tập dữ liệu, một cấu hình phần cứng và ngân sách huấn luyện cố định.
+
+\clearpage\listoffigures
+\clearpage\listoftables
+
+\chapter*{Danh mục từ viết tắt}\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\begin{tabular}{@{}ll@{}}
+CNN & Convolutional Neural Network\\
+CBAM & Convolutional Block Attention Module\\
+ViT & Vision Transformer\\
+MHSA & Multi-Head Self-Attention\\
+MLP & Multi-Layer Perceptron\\
+FLOPs & Floating Point Operations\\
+SOTA & State of the Art
+\end{tabular}
+
+\chapter*{Bảng thuật ngữ Anh–Việt}\addcontentsline{toc}{chapter}{Bảng thuật ngữ Anh–Việt}
+\begin{longtable}{@{}L{3.8cm}L{3.8cm}L{7cm}@{}}\toprule
+\textbf{Thuật ngữ tiếng Anh} & \textbf{Tiếng Việt} & \textbf{Chú thích}\\\midrule\endhead
+\bottomrule\endfoot
+Image classification & Phân loại ảnh & Gán ảnh đầu vào vào một trong các lớp đã xác định.\\\addlinespace
+Feature map & Bản đồ đặc trưng & Biểu diễn đặc trưng do các lớp của mạng nơ-ron trích xuất.\\\addlinespace
+Backbone & Mạng nền & Phần mạng chính dùng để trích xuất đặc trưng.\\\addlinespace
+Channel attention & Chú ý theo kênh & Đánh trọng số mức độ quan trọng của từng kênh đặc trưng.\\\addlinespace
+Spatial attention & Chú ý theo không gian & Đánh trọng số mức độ quan trọng của từng vị trí trong ảnh/đặc trưng.\\\addlinespace
+Self-attention & Cơ chế tự chú ý & Tính mức độ liên hệ giữa các phần tử trong cùng một chuỗi đầu vào.\\\addlinespace
+Patch & Mảnh ảnh & Vùng nhỏ thu được khi chia ảnh thành các phần để đưa vào ViT.\\\addlinespace
+Token & Phần tử chuỗi & Biểu diễn dạng véc-tơ của một patch hoặc một phần tử đầu vào.\\\addlinespace
+Positional embedding & Mã hóa vị trí & Thông tin vị trí được cộng vào token để mô hình nhận biết thứ tự/vị trí.\\\addlinespace
+Query, Key, Value & Truy vấn, Khóa, Giá trị & Ba biểu diễn dùng để tính trọng số chú ý và tổng hợp thông tin.\\\addlinespace
+Multi-head attention & Chú ý đa đầu & Kết hợp nhiều phép chú ý song song để học các quan hệ khác nhau.\\\addlinespace
+Residual connection & Kết nối tắt & Cộng đầu vào của một khối với đầu ra của khối đó nhằm hỗ trợ lan truyền thông tin.\\\addlinespace
+Pooling & Phép gộp & Tóm tắt các giá trị trên một vùng hoặc một chiều của đặc trưng.\\\addlinespace
+Cross-entropy loss & Hàm mất mát entropy chéo & Đo độ sai khác giữa phân phối dự đoán và nhãn đúng trong bài toán phân loại.\\\addlinespace
+Inference & Suy luận & Giai đoạn dùng mô hình đã huấn luyện để dự đoán nhãn cho dữ liệu mới.\\\addlinespace
+\end{longtable}

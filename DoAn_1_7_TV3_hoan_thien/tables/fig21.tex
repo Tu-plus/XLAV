@@ -1,0 +1,17 @@
+\begin{figure}[H]\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[b/.style={draw,rounded corners,align=center,text width=2.7cm,minimum height=1cm,font=\small}]
+\draw[->,thick] (-1.4,0)--(13.4,0);
+\foreach \x/\yr in {0/2017,3/2018,6/2020,9/2021,12/2022}{\fill (\x,0) circle (2pt); \node[below,font=\small\bfseries] at (\x,-0.05) {\yr};}
+\node[b,fill=blue!6] at (0,1.3) {Residual\\Attention};
+\node[b,fill=blue!6] at (3,1.3) {SENet, CBAM,\\BAM, Non-local};
+\node[b,fill=blue!6] at (6,1.3) {ECA-Net};
+\node[b,fill=blue!6] at (9,1.3) {Coordinate\\Attention};
+\node[b,fill=orange!10] at (0,-1.6) {Transformer\\(NeurIPS)};
+\node[b,fill=orange!10] at (9,-1.6) {ViT, DeiT,\\ConViT, Swin};
+\node[b,fill=orange!10] at (12,-1.6) {AugReg\\(TMLR)};
+\node[anchor=west,font=\small\itshape] at (-1.4,2.55) {Attention trong CNN};
+\node[anchor=west,font=\small\itshape] at (-1.4,-2.6) {Self-attention và Vision Transformer};
+\end{tikzpicture}}
+\caption{Dòng phát triển của các công trình được chọn. Hàng trên: attention gắn vào CNN; hàng dưới: self-attention và Vision Transformer. Năm là năm công bố tại hội nghị hoặc tạp chí.}\label{fig:2.1}
+\end{figure}

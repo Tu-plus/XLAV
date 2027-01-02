@@ -1,0 +1,297 @@
+\chapter{Các công trình nghiên cứu liên quan}\label{ch:2}
+
+Chương này trả lời hai câu hỏi: \textit{người ta đã làm gì} cho bài toán phân loại ảnh bằng attention, và \textit{nhóm muốn làm gì} dựa trên các khuyết điểm còn tồn đọng. Để các giải pháp so sánh được với nhau, mỗi giải pháp đều được trình bày theo cùng một dàn bài bám sát ba công đoạn của Hình~\ref{fig:1.1}:
+
+\begin{itemize}
+
+\item \textbf{CĐ1 – Tiền xử lý và biểu diễn đầu vào:} ảnh \textbf{x} $\in $ $\mathbb{R}^{H\times W\times 3}$ được chuẩn hóa, tăng cường dữ liệu và chuyển thành tensor đặc trưng (CNN) hoặc chuỗi token (Transformer);
+
+\item \textbf{CĐ2 – Trích xuất đặc trưng có attention:} tính biểu diễn đặc trưng, trong đó attention quyết định phần nào của đặc trưng được nhấn mạnh;
+
+\item \textbf{CĐ3 – Phân loại:} ánh xạ biểu diễn đặc trưng thành xác suất $K$ lớp (kèm ghi chú về hàm mất mát, bộ tối ưu và quy trình huấn luyện ở giai đoạn huấn luyện).
+
+\end{itemize}
+
+Với mỗi giải pháp, báo cáo nêu theo thứ tự: (i) vấn đề và ý tưởng; (ii) đóng góp ở CĐ1; (iii) ở CĐ2; (iv) ở CĐ3 và giai đoạn huấn luyện; (v) kết quả và chi phí; (vi) khuyết điểm còn lại.
+
+\section{Tiêu chí chọn lọc công trình}\label{sec:2.1}
+
+Các công trình được chọn theo năm tiêu chí:
+
+\begin{enumerate}
+
+\item \textbf{Nơi công bố uy tín:} hội nghị hoặc tạp chí chuyên ngành (CVPR, ICCV, ECCV, BMVC, ICML, ICLR, NeurIPS, TMLR, ACM Computing Surveys, Computational Visual Media), theo hướng dẫn ưu tiên của học phần.
+
+\item \textbf{Đúng chủ đề:} thuộc hai nhánh của đề tài, gồm channel–spatial attention trong CNN và self-attention trong Vision Transformer, và được đánh giá trên bài toán phân loại ảnh.
+
+\item \textbf{Mức độ ảnh hưởng và tính đại diện:} mỗi công trình đánh dấu một bước chuyển trong dòng phát triển, ví dụ SENet mở đầu channel attention, CBAM bổ sung spatial attention, ViT đưa Transformer vào phân loại ảnh.
+
+\item \textbf{Có thể kiểm chứng và cài đặt lại:} tác giả công bố mã nguồn hoặc mô hình tiền huấn luyện, và báo cáo kết quả trên ImageNet-1K \cite{ref10}, cho phép đối chiếu giữa các bài.
+
+\item \textbf{Có tài liệu tổng hợp đối chiếu:} bộ công trình được kiểm tra với hai khảo sát Guo et al. \cite{ref12} và Khan et al. \cite{ref14} để tránh bỏ sót hướng quan trọng.
+
+\end{enumerate}
+
+Bộ tài liệu được chia thành ba nhóm:
+
+\begin{itemize}
+
+\item \textit{Công trình nền tảng và bối cảnh:} ImageNet \cite{ref10}, ResNet \cite{ref11}, Transformer \cite{ref13}, các nghiên cứu attention đời đầu cho CNN (Residual Attention Network, Non-local, BAM) và nghiên cứu lý thuyết về quan hệ giữa self-attention và tích chập \cite{ref16}.
+
+\item \textit{Giải pháp đối chiếu chính:} gồm SENet, CBAM, ECA-Net, Coordinate Attention (CA), ViT, DeiT, ConViT, Swin Transformer và nghiên cứu thực nghiệm về công thức huấn luyện AugReg; các công trình này xuất hiện trong bảng so sánh ở Mục~\ref{sec:2.4}.
+
+\item \textit{Tài liệu phân tích và khảo sát:} gồm hai khảo sát \cite{ref12,ref14} và công trình phân tích biểu diễn Raghu et al. \cite{ref15}; nhóm này không có dòng riêng trong bảng giải pháp nhưng được dùng để giải thích sự khác nhau giữa CNN và ViT (Mục~\ref{sec:2.3.7}) và xác định khuyết điểm (Mục~\ref{sec:2.5}).
+
+\end{itemize}
+
+Các bài toán khác như phát hiện vật thể hay phân vùng ảnh chỉ được nhắc tới khi chúng bổ sung bằng chứng cho bài toán phân loại.
+
+\input{tables/fig21}
+
+\section{Attention trong mạng CNN}\label{sec:2.2}
+
+\subsection{Bối cảnh: từ độ sâu, độ rộng đến attention}\label{sec:2.2.1}
+
+Trước khi attention được dùng rộng rãi, ba hướng cải thiện CNN phổ biến là tăng độ sâu (như ResNet \cite{ref11}), tăng độ rộng (WideResNet) và tăng cardinality (ResNeXt), như được điểm lại trong Woo et al. \cite{ref2}. Attention là hướng thứ tư: thay vì cố định cách xử lý mọi vùng và mọi kênh như nhau, mạng học cách nhấn mạnh thông tin quan trọng và bỏ qua nhiễu. Guo et al. \cite{ref12} mô tả attention như quá trình \textit{điều chỉnh trọng số động} theo đặc trưng đầu vào, có dạng chung Attention = $f$($g$($x$)$, x$) với $g$($x$) sinh trọng số và $f$ áp trọng số lên đặc trưng $x$. Theo khảo sát này, các cơ chế được chia theo miền dữ liệu mà chúng tác động: \textit{channel attention} (“chú ý vào cái gì”), \textit{spatial attention} (“chú ý ở đâu”), temporal attention, branch attention, và các tổ hợp. Hai loại đầu và tổ hợp channel–spatial là nội dung chính của nhánh CNN trong báo cáo.
+
+\subsection{Các công trình đầu tiên}\label{sec:2.2.2}
+
+Một số công trình mở đường cho attention trong CNN gồm:
+
+\begin{itemize}
+
+\item \textbf{Residual Attention Network} \cite{ref17}: dùng module attention kiểu encoder–decoder để tính trực tiếp bản đồ attention 3 chiều, giúp mạng chính xác hơn và bền với nhiễu \cite{ref2}.
+
+\item \textbf{Non-local} \cite{ref18}: tính đáp ứng tại một vị trí bằng tổng có trọng số của đặc trưng ở \textit{mọi} vị trí; vì cần bản đồ attention dày $N \times  N$ nên chi phí là $O$($N^{2}$) \cite{ref14}.
+
+\item \textbf{BAM} \cite{ref19}: công bố đồng thời với CBAM, tách bản đồ attention 3 chiều thành hai nhánh channel và spatial, đặt tại mỗi bottleneck của mạng \cite{ref2}.
+
+\end{itemize}
+
+Các công trình này cho thấy attention giúp ích, nhưng hoặc tốn kém (3D, non-local) hoặc chưa là module gọn cắm được vào mọi khối. Phần dưới mô tả bốn công trình tiêu biểu nhất liên quan đến đề tài theo dàn bài đã nêu.
+
+\subsection{SENet: channel attention bằng squeeze–excitation \cite{ref1}}\label{sec:2.2.3}
+
+\begin{itemize}
+
+\item \textbf{Vấn đề và ý tưởng:} convolution trộn thông tin không gian và thông tin kênh trong vùng nhìn cục bộ, nên mạng khó biết kênh nào quan trọng với ảnh đang xét. SENet hiệu chỉnh lại (\textit{recalibrate}) trọng số từng kênh theo ngữ cảnh toàn ảnh.
+
+\item \textbf{CĐ1:} kế thừa mạng nền (cắt ngẫu nhiên 224 $\times $ 224, lật ngang, chuẩn hóa kênh).
+
+\item \textbf{CĐ2:} khối SE gồm ba bước: \textit{squeeze} (global average pooling nén mỗi bản đồ $H \times W$ thành một số, ra vector \textbf{z} $\in $ $\mathbb{R}^{C}$), \textit{excitation} \textbf{s} = $\sigma $($W_{2} \delta $($W_{1}$\textbf{z})) với $W_{1}$ giảm chiều xuống $C/r$ ($r$ = 16), và \textit{scale} $\tilde{u}_{c}$ = $s_{c} u_{c}$. Dùng sigmoid chứ không dùng softmax để nhiều kênh cùng được nhấn mạnh. Khối được gắn trong nhánh residual, trước phép cộng với nhánh đồng nhất.
+
+\item \textbf{CĐ3 và huấn luyện:} kế thừa đầu phân loại (GAP, lớp FC, softmax); huấn luyện bằng SGD, momentum 0,9, batch 1024.
+
+\item \textbf{Kết quả và chi phí:} SE-ResNet-50 đạt lỗi top-1 23,29\% (top-5 6,62\%) so với 24,80\% (7,48\%) của ResNet-50; thêm $\approx $2,5M tham số (trên $\approx $25M) và +0,26\% GFLOPs. Tập hợp các mô hình SENet giành hạng nhất ILSVRC 2017 với lỗi top-5 2,251\%.
+
+\item \textbf{Khuyết điểm:} chỉ dùng average pooling và không có spatial attention nên không bảo toàn tường minh thông tin vị trí; hai lớp FC có giảm chiều làm tăng độ phức tạp và làm liên hệ giữa kênh và trọng số của nó gián tiếp \cite{ref3,ref12}.
+
+\end{itemize}
+
+\subsection{CBAM: channel–spatial attention tuần tự \cite{ref2}}\label{sec:2.2.4}
+
+\begin{itemize}
+
+\item \textbf{Vấn đề và ý tưởng:} SE thiếu spatial attention và chỉ dùng average pooling. CBAM suy ra attention theo hai chiều \textit{tách biệt} (kênh và không gian) thay vì một bản đồ 3D đắt tiền, rồi ghép tuần tự.
+
+\item \textbf{CĐ1:} kế thừa mạng nền.
+
+\item \textbf{CĐ2:} với $F \in $ $\mathbb{R}^{C\times H\times W}$, hai bước được áp dụng tuần tự:
+
+\begin{gather*}
+F'=M_c(F)\otimes F,\qquad F''=M_s(F')\otimes F',\\
+M_c(F)=\sigma\bigl(\mathrm{MLP}(\mathrm{AvgPool}(F))+\mathrm{MLP}(\mathrm{MaxPool}(F))\bigr),\\
+M_s(F')=\sigma\bigl(f^{7\times7}([\mathrm{AvgPool}(F');\mathrm{MaxPool}(F')])\bigr).
+\end{gather*}
+
+ Nhánh kênh dùng \textit{cả} average và max pooling qua một MLP dùng chung ($r$ = 16); nhánh không gian pooling theo trục kênh rồi qua một convolution 7 $\times $ 7. CBAM được chèn ở cuối mỗi khối residual, trước phép cộng với skip connection.
+
+\item \textbf{CĐ3 và huấn luyện:} kế thừa đầu phân loại (GAP, lớp FC, softmax); huấn luyện end-to-end 90 epoch (tốc độ học khởi đầu 0,1, giảm mỗi 30 epoch).
+
+\item \textbf{Kết quả và chi phí:} ablation trên ResNet-50 cho thấy dùng cả hai pooling tốt hơn từng loại riêng (lỗi top-1 22,80\% so với 23,14\% và 23,20\%), thứ tự channel $\to $ spatial tốt hơn spatial $\to $ channel và song song (22,66\%, 22,78\%, 22,95\%). Trên ImageNet-1K, ResNet-50 giảm lỗi top-1 từ 24,56\% xuống 22,66\% và ResNet-101 từ 23,38\% xuống 21,51\%, với 3,864 GFLOPs (nền 3,858). Mạng nhẹ MobileNet giảm từ 31,39\% xuống 29,01\% nhưng tham số tăng từ 4,23M lên 5,07M. Bài còn có cải thiện phát hiện vật thể (MS COCO, VOC 2007) và trực quan hóa Grad-CAM.
+
+\item \textbf{Khuyết điểm:} Spatial Attention của CBAM xây dựng bản đồ trọng số từ hai đặc trưng tổng hợp theo trục kênh rồi đi qua convolution 7 $\times $ 7, nên tương tác không gian trực tiếp trong phép tích chập này bị giới hạn trong vùng lân cận của kernel, đồng thời việc gộp chiều kênh có thể làm mất một phần tương tác kênh–không gian \cite{ref4}. Tuy nhiên, đây là giới hạn ở cấp độ thiết kế module Spatial Attention, không đồng nghĩa toàn bộ CNN tích hợp CBAM không thể biểu diễn ngữ cảnh xa. Ngoài ra, nhánh kênh vẫn dùng MLP có giảm chiều, và theo Wang et al. \cite{ref3} tốc độ suy luận chậm hơn SE và ECA.
+
+\end{itemize}
+
+\subsection{ECA-Net: channel attention gọn bằng convolution 1D \cite{ref3}}\label{sec:2.2.5}
+
+\begin{itemize}
+
+\item \textbf{Vấn đề và ý tưởng:} các module sau SE ngày càng phức tạp. Phân tích các biến thể của SE cho thấy (a) giảm chiều có hại, (b) tương tác giữa các kênh có ích nhưng chỉ cần tương tác \textit{cục bộ} giữa mỗi kênh và $k$ kênh lân cận, dùng chung trọng số.
+
+\item \textbf{CĐ1:} kế thừa mạng nền.
+
+\item \textbf{CĐ2:} GAP, rồi convolution 1D kernel $k$ trượt dọc trục kênh, rồi sigmoid: $\omega $ = $\sigma $(C1D$_{k}$(\textbf{y})), \textit{không giảm chiều}. Kích thước $k$ được tính tự động từ số kênh: $k=\left|\frac{\log_2 C}{\gamma}+\frac{b}{\gamma}\right|_{\text{odd}}$ với $\gamma=2$, $b=1$.
+
+\item \textbf{CĐ3 và huấn luyện:} kế thừa đầu phân loại; ResNet huấn luyện bằng SGD 100 epoch, batch 256.
+
+\item \textbf{Kết quả và chi phí:} ResNet-50 chỉ thêm 80 tham số (24,37M, 3,86 GFLOPs không đổi) mà độ chính xác top-1 tăng từ 75,20\% lên 77,48\%, hơn SE (76,71\%) và CBAM (77,34\%); tốc độ suy luận 1805 FPS so với 1620 (SE) và 1213 (CBAM). Cải thiện cũng có ở phát hiện vật thể và phân vùng đối tượng trên COCO.
+
+\item \textbf{Khuyết điểm:} chỉ có channel attention, không mô hình hóa vị trí hay quan hệ không gian; tốc độ của các mô hình so sánh được tác giả đo lại trên cùng một nền tảng tính toán, nên số FPS không dùng để so với các bài khác.
+
+\end{itemize}
+
+\subsection{Coordinate Attention: giữ thông tin vị trí cho mạng nhẹ \cite{ref4}}\label{sec:2.2.6}
+
+\begin{itemize}
+
+\item \textbf{Vấn đề và ý tưởng:} SE nén toàn ảnh thành một số mỗi kênh nên không bảo toàn tường minh thông tin vị trí. Trong khi đó, CBAM dùng convolution trên các bản đồ đặc trưng đã gộp theo kênh để tạo Spatial Attention, còn Coordinate Attention tách pooling 2D thành hai phép pooling 1D theo hai hướng nhằm tổng hợp thông tin trên phạm vi rộng theo từng trục và giữ lại thông tin vị trí. Sự khác biệt này phản ánh hai cách mã hóa attention khác nhau, không đồng nghĩa Coordinate Attention luôn vượt CBAM trong mọi kiến trúc hay tác vụ.
+
+\item \textbf{CĐ1:} kế thừa mạng nền (MobileNetV2, MobileNeXt, EfficientNet).
+
+\item \textbf{CĐ2:} pooling theo hàng và theo cột cho hai tensor $C \times  H \times $ 1 và $C \times $ 1 $\times  W$; ghép lại, qua một convolution 1 $\times $ 1 dùng chung ($r$ = 32) và phi tuyến; tách ra, qua hai convolution 1 $\times $ 1 riêng và sigmoid để được $g^{h}$, $g^{w}$; đầu ra
+
+ $y_{c}$($i, j$) = $x_{c}$($i, j$) $\times  g_{c}^{h}$($i$) $\times  g_{c}^{w}$($j$)$.$
+
+\item \textbf{CĐ3 và huấn luyện:} kế thừa đầu phân loại; huấn luyện bằng SGD, batch 256.
+
+\item \textbf{Kết quả và chi phí:} MobileNetV2-1.0 tăng từ 72,3\% lên 74,3\% (SE: 73,5\%, CBAM: 73,6\%) với 3,95M tham số (nền 3,5M); EfficientNet-b0 tăng từ 76,3\% lên 76,9\% khi thay SE bằng CA. Chỉ dùng một hướng thì ngang SE, dùng cả hai hướng mới vượt. Lợi ích lớn hơn ở tác vụ cần vị trí chính xác, ví dụ phân vùng ảnh Cityscapes tăng từ 71,4 lên 74,0 mIoU.
+
+\item \textbf{Khuyết điểm:} được thiết kế và kiểm chứng chủ yếu trên mạng nhẹ; độ trễ trên điện thoại cao hơn SE một chút (17–19 ms so với 16–18 ms).
+
+\end{itemize}
+
+\subsection{Các biến thể khác và nhận xét}\label{sec:2.2.7}
+
+Guo et al. \cite{ref12} phân loại các hướng cải tiến SE theo phần được sửa: cải tiến squeeze (GSoP-Net dùng thống kê bậc hai, FcaNet dùng biến đổi cosine rời rạc), cải tiến excitation (ECA-Net), hoặc cả hai (SRM, GCT). Nhìn chung, mọi giải pháp nhóm này giữ nguyên CĐ1 và CĐ3 của mạng nền và chỉ thay đổi CĐ2 bằng một module cắm thêm; FLOPs tăng không đáng kể nhưng số tham số có thể tăng khoảng 10–20\% (như ở SE, CBAM) và độ trễ suy luận thực tế tăng rõ rệt, trong khi mức cải thiện top-1 trên ResNet-50 so với baseline của từng bài chỉ vào khoảng 1,5 đến 2,3 điểm (Bảng~\ref{tab:2.2}).
+
+\section{Self-Attention và Vision Transformer}\label{sec:2.3}
+
+\subsection{Từ Transformer ngôn ngữ đến thị giác}\label{sec:2.3.1}
+
+\textbf{Transformer} \cite{ref13} bỏ hoàn toàn recurrence và convolution, chỉ dùng self-attention cho dịch máy. Mỗi phần tử sinh ba vector query $Q$, key $K$ và value $V$, và đầu ra là tổng có trọng số của $V$:
+\[\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V,\]
+chạy song song nhiều đầu (multi-head, $h$ = 8) và cộng thêm mã hóa vị trí vì self-attention không có khái niệm thứ tự. So với RNN, self-attention có số bước tuần tự $O$(1) và đường đi giữa hai vị trí bất kỳ cũng $O$(1), với chi phí $O$($n^{2}d$) theo độ dài chuỗi $n$. Khảo sát của Guo et al. \cite{ref12} xếp việc đưa self-attention vào thị giác thành giai đoạn phát triển quan trọng tiếp theo của attention, kế sau làn sóng channel attention mà SENet mở đầu.
+
+Hạn chế $O$($n^{2}$) khiến không thể coi từng pixel là một token (ảnh 224 $\times $ 224 có 50 176 pixel). Các công trình dưới đây giải quyết khoảng cách này theo những cách khác nhau.
+
+\subsection{ViT: coi ảnh là chuỗi patch \cite{ref5}}\label{sec:2.3.2}
+
+\begin{itemize}
+
+\item \textbf{Vấn đề và ý tưởng:} dùng Transformer gần như nguyên bản cho ảnh, bỏ hẳn CNN. Ảnh được cắt thành các patch và mỗi patch đóng vai trò một “từ”.
+
+\item \textbf{CĐ1:} cắt ảnh thành patch $P \times  P$ (16 với ảnh 224$^{2}$ cho $N$ = 196 patch), làm phẳng và chiếu tuyến tính thành vector $D$ chiều; thêm token [class] có thể học và position embedding 1D có thể học.
+
+\item \textbf{CĐ2:} chồng $L$ khối, mỗi khối gồm multi-head self-attention và MLP, có LayerNorm và residual. Mọi patch nhìn mọi patch ngay từ tầng đầu. ViT-Base: 12 tầng, $D$ = 768, 12 đầu, 86M tham số; Large: 24 tầng, 307M; Huge: 32 tầng, 632M.
+
+\item \textbf{CĐ3 và huấn luyện:} đầu MLP trên trạng thái cuối của token [class]; tiền huấn luyện có nhãn trên tập lớn (ImageNet-21K, JFT-300M) bằng Adam, batch 4096, rồi fine-tune.
+
+\item \textbf{Kết quả và chi phí:} khi tiền huấn luyện trên JFT-300M, ViT-H/14 đạt 88,55\% và ViT-L/16 đạt 87,76\% trên ImageNet với chi phí tiền huấn luyện thấp hơn các mô hình CNN mạnh cùng thời. Khi chỉ có ImageNet-1K, ViT kém ResNet; Khan et al. \cite{ref14} nêu ViT-L giảm tuyệt đối khoảng 13\% khi huấn luyện chỉ trên ImageNet so với tiền huấn luyện JFT.
+
+\item \textbf{Khuyết điểm:} So với CNN, ViT nguyên bản có ít thiên kiến quy nạp mang tính cục bộ hơn, do đó hiệu quả học biểu diễn có thể nhạy với quy mô dữ liệu và thiết lập huấn luyện. Trong các thí nghiệm ban đầu, ViT hưởng lợi rõ rệt từ tiền huấn luyện trên các tập dữ liệu lớn như ImageNet-21K và JFT-300M. Tuy nhiên, các nghiên cứu tiếp theo như DeiT và phương pháp tối ưu hóa SAM đã cho thấy có thể huấn luyện ViT hiệu quả trên ImageNet-1K mà không cần dữ liệu tiền huấn luyện ngoài. Vì vậy, yêu cầu dữ liệu cần được đánh giá theo cấu hình mô hình, phương pháp tối ưu hóa và chiến lược regularization, thay vì xem là hạn chế tuyệt đối của ViT.
+
+\end{itemize}
+
+\subsection{DeiT: huấn luyện ViT hiệu quả với ImageNet-1K \cite{ref6}}\label{sec:2.3.3}
+
+\begin{itemize}
+
+\item \textbf{Vấn đề và ý tưởng:} ViT cần JFT-300M, dữ liệu không công khai. DeiT hỏi liệu chỉ dùng ImageNet-1K trên một máy có đủ không, và trả lời bằng công thức huấn luyện cùng một cơ chế chưng cất.
+
+\item \textbf{CĐ1:} giữ patch như ViT, thêm augmentation mạnh (RandAugment, Mixup, Cut-Mix, Random Erasing) và \textit{repeated augmentation}.
+
+\item \textbf{CĐ2:} giữ nguyên kiến trúc ViT, thêm một token \textit{distillation} cùng tham gia self-attention với các patch và token [class].
+
+\item \textbf{CĐ3 và huấn luyện:} token [class] học theo nhãn thật; token distillation học theo nhãn cứng do mạng thầy CNN (RegNetY) dự đoán; lúc suy luận cộng kết quả hai đầu. Dùng AdamW, label smoothing 0,1, stochastic depth.
+
+\item \textbf{Kết quả và chi phí:} DeiT-B đạt 81,8\% ở 224$^{2}$ và 83,1\% ở 384$^{2}$ không dùng dữ liệu ngoài; bản chưng cất đạt 83,4\% (224$^{2}$) và 85,2\% (384$^{2}$, 1000 epoch), vượt ViT-B tiền huấn luyện JFT-300M (84,15\%). Thầy CNN cho kết quả tốt hơn thầy transformer, và hard distillation tốt hơn soft distillation.
+
+\item \textbf{Khuyết điểm:} thiên kiến quy nạp của CNN được đưa vào gián tiếp qua mô hình thầy, nên cần huấn luyện thêm một mạng thầy và huấn luyện rất dài để thu đủ lợi ích.
+
+\end{itemize}
+
+\subsection{ConViT: thiên kiến quy nạp “mềm” \cite{ref7}}\label{sec:2.3.4}
+
+\begin{itemize}
+
+\item \textbf{Vấn đề và ý tưởng:} giả định cứng của CNN giúp khi ít dữ liệu nhưng hạn chế trần hiệu năng; ViT tự do nhưng tốn dữ liệu. ConViT khởi tạo attention để \textit{bắt} \textit{chước} convolution, rồi để mô hình tự bỏ thói quen đó nếu không cần. Cơ sở là một lớp self-attention với $N_h$ đầu có thể biểu diễn một convolution $\sqrt{N_h}\times\sqrt{N_h}$ \cite{ref16}.
+
+\item \textbf{CĐ1:} như DeiT.
+
+\item \textbf{CĐ2:} thay 10 khối đầu bằng \textit{gated positional self-attention} (GPSA), trộn attention nội dung và attention vị trí tương đối qua cổng học được $\sigma $($\lambda $) sau softmax: $A=\mathrm{norm}\bigl[(1-\sigma(\lambda))\,\mathrm{softmax}(QK^{\top}/\sqrt{d})+\sigma(\lambda)\,\mathrm{softmax}(\mathbf{v}_{pos}^{\top}\mathbf{r})\bigr]$. Mỗi đầu được khởi tạo nhìn vào một ô lân cận cố định.
+
+\item \textbf{CĐ3 và huấn luyện:} như DeiT (huấn luyện từ đầu trên ImageNet-1K).
+
+\item \textbf{Kết quả và chi phí:} ConViT-S đạt 81,3\% so với 79,8\% của DeiT-S; ConViT-S+ (48M tham số) đạt 82,2\%, vượt DeiT-B (81,8\%, 86M). Lợi ích rõ nhất khi ít dữ liệu: với 5\% ImageNet, ConViT-S đạt 47,8\% so với 34,8\% (tương đối +37\%).
+
+\item \textbf{Khuyết điểm:} chậm hơn DeiT cùng cỡ (305 so với 587 ảnh/s ở mức S) vì phải tính attention vị trí, dù vẫn thắng khi so cùng thông lượng; chỉ thử phân loại.
+
+\end{itemize}
+
+\subsection{Swin Transformer: cửa sổ dịch và đặc trưng phân cấp \cite{ref8}}\label{sec:2.3.5}
+
+\begin{itemize}
+
+\item \textbf{Vấn đề và ý tưởng:} self-attention toàn cục tốn $O$($N^{2}$) và ViT chỉ có một độ phân giải, trong khi các tác vụ dày đặc cần đặc trưng nhiều tỷ lệ. Swin chỉ tính attention \textit{trong cửa sổ} nhỏ, và luân phiên cửa sổ thường với cửa sổ dịch để các cửa sổ trao đổi thông tin.
+
+\item \textbf{CĐ1:} patch 4 $\times $ 4 (48 chiều) chiếu tuyến tính; qua bốn giai đoạn, \textit{patch merging} gộp 2 $\times $ 2 patch và nhân đôi số kênh, tạo kim tự tháp độ phân giải $H/$4 $\to  H/$32 giống ResNet.
+
+\item \textbf{CĐ2:} W-MSA và SW-MSA trong cửa sổ $M \times  M$ ($M$ = 7): $\mathrm{SoftMax}(QK^{\top}/\sqrt{d}+B)V$ với relative position bias $B$. Chi phí giảm từ 4$hwC^{2}$+2($hw$)$^{2}C$ xuống 4$hwC^{2}$+ 2$M^{2}hwC$, tức tuyến tính theo kích thước ảnh.
+
+\item \textbf{CĐ3 và huấn luyện:} GAP trên đặc trưng giai đoạn cuối rồi lớp tuyến tính; AdamW 300 epoch trên ImageNet-1K, hoặc tiền huấn luyện ImageNet-22K.
+
+\item \textbf{Kết quả và chi phí:} Swin-T đạt 81,3\% (29M, 4,5 GFLOPs) so với DeiT-S 79,8\%; Swin-B đạt 83,5\% so với DeiT-B 81,8\%; Swin-L tiền huấn luyện ImageNet-22K đạt 87,3\%. Trên COCO đạt 58,7 box AP và 51,1 mask AP, trên ADE20K đạt 53,5 mIoU. Bỏ cửa sổ dịch làm giảm 1,1\% top-1 ở Swin-T.
+
+\item \textbf{Khuyết điểm:} kiến trúc phức tạp hơn ViT; tính cục bộ được quy định sẵn bởi cửa sổ (một dạng thiên kiến quy nạp được thiết kế). Chính bài này ghi nhận position embedding tuyệt đối giúp phân loại nhưng làm kém detection và segmentation.
+
+\end{itemize}
+
+\subsection{AugReg: nghiên cứu thực nghiệm về dữ liệu, augmenta-tion và regularization \cite{ref9}}\label{sec:2.3.6}
+
+\begin{itemize}
+
+\item \textbf{Vấn đề và ý tưởng:} cộng đồng cho rằng ViT cần dữ liệu lớn hoặc “AugReg” mạnh, nhưng chưa có kiểm chứng hệ thống. Khác với các kiến trúc trên, đây là nghiên cứu thực nghiệm về công thức huấn luyện (không đề xuất kiến trúc mới), huấn luyện hơn 50 000 mô hình ViT trên ImageNet-1K và ImageNet-21K.
+
+\item \textbf{CĐ1:} quét 7 thiết lập augmentation (RandAugment, Mixup).
+
+\item \textbf{CĐ2:} không đổi (ViT và mô hình lai chuẩn).
+
+\item \textbf{CĐ3 và huấn luyện:} quét dropout, stochastic depth và weight decay; so sánh huấn luyện từ đầu với chuyển giao.
+
+\item \textbf{Kết quả và chi phí:} kết hợp tăng tính toán và AugReg cho mô hình ngang với mô hình huấn luyện trên lượng dữ liệu nhiều gấp khoảng 10 lần, và ViT huấn luyện trên ImageNet-21K công khai ngang hoặc hơn ViT huấn luyện trên JFT-300M lớn hơn nhưng không công khai; tuy vậy AugReg không giảm lượng tính toán cần thiết; ViT-B/16 tiền huấn luyện ImageNet-21K có AugReg đạt 85,49\% ở 384$^{2}$, cao hơn JFT-300M không AugReg (84,15\%). Chuyển giao từ mô hình tiền huấn luyện luôn tốt hơn huấn luyện từ đầu, và với cùng tốc độ thì tăng kích thước patch tốt hơn thu mỏng mô hình (B/32 79,13\% so với Ti/16 73,75\% ở 224$^{2}$).
+
+\item \textbf{Khuyết điểm:} không có quy tắc đơn giản; mô hình quá nhỏ hoặc huấn luyện quá ngắn mà áp AugReg mạnh thì còn kém đi; tập kiểm định của ImageNet-1K bị rò rỉ khi tiền huấn luyện ImageNet-21K, nên cần dùng ImageNetV2.
+
+\end{itemize}
+
+\subsection{CNN và ViT khác nhau ở đâu?}\label{sec:2.3.7}
+
+Raghu et al. \cite{ref15} so sánh biểu diễn bên trong của ViT và ResNet bằng CKA và các thí nghiệm can thiệp. Kết quả có ba ý chính: (a) ViT có cấu trúc tương đồng giữa các tầng đồng đều hơn nhiều so với ResNet, nhờ skip connection chuyển tiếp mạnh đặc trưng; (b) ở tầng thấp ViT đã có cả đầu attention cục bộ lẫn đầu toàn cục, trong khi CNN chỉ nhìn cục bộ; ở tầng cao mọi đầu đều toàn cục; (c) khi dữ liệu huấn luyện không đủ lớn, tầng thấp của ViT \textit{không học} được attention cục bộ, và kết quả kém hơn, nghĩa là thông tin cục bộ ở tầng thấp vẫn quan trọng và ViT cần quy mô dữ liệu để tự học điều đó. Ngoài ra ViT dùng token [class] giữ thông tin vị trí tốt hơn mạng dùng global average pooling. Những quan sát này giải thích vì sao DeiT, ConViT và Swin đều tìm cách đưa tính cục bộ trở lại, bằng ba con đường khác nhau (chưng cất từ CNN, khởi tạo giống convolution, và cửa sổ cục bộ).
+
+Theo Khan et al. \cite{ref14}, hướng này còn có nhiều mô hình lai CNN–Transformer như CvT, CoAtNet, LeViT, CCT, NesT; một số huấn luyện từ đầu được trên tập nhỏ như CIFAR-10. Báo cáo không khảo sát chi tiết các mô hình này mà dùng chúng để khẳng định xu hướng chung.
+
+\section{So sánh các giải pháp}\label{sec:2.4}
+
+Bảng~\ref{tab:2.1} tổng hợp các giải pháp theo cùng ba công đoạn của Hình~\ref{fig:1.1}. Đây là khung so sánh các công trình đại diện cho tiến trình phát triển (không khẳng định mọi mô hình đều là SOTA tại thời điểm hiện tại). Mỗi dòng kết quả (Bảng~\ref{tab:2.2}) ghi rõ biến thể mô hình, dữ liệu tiền huấn luyện, độ phân giải và thiết lập đánh giá; không xếp hạng chéo các kết quả khác điều kiện.
+
+\input{tables/tab21}
+
+Từ hai bảng có thể rút ra bốn nhận xét.
+
+\begin{enumerate}
+
+\item \textbf{Vị trí đóng góp khác nhau.} Nhóm CNN (SENet, CBAM, ECA-Net, CA) chỉ thay đổi CĐ2 bằng module cắm thêm, còn CĐ1 và CĐ3 kế thừa từ mạng nền. Nhóm Transformer thay đổi sâu hơn: ViT thay cả ba công đoạn (patch ở CĐ1, self-attention ở CĐ2, token [class] ở CĐ3); DeiT sửa CĐ1 (augmentation) và giai đoạn huấn luyện (chưng cất), kèm một token phụ ở CĐ2; ConViT chủ yếu sửa CĐ2 (GPSA); Swin sửa cả ba, trọng tâm là CĐ1 (patch 4 $\times $ 4, kim tự tháp đặc trưng), CĐ2 (cửa sổ dịch) và CĐ3 (GAP).
+
+\input{tables/tab22}
+
+\item \textbf{Hướng cải tiến khác nhau trong từng nhóm.} Trong nhóm CNN, sau SENet các hướng tách thành nhiều nhánh: CBAM bổ sung spatial attention và max pooling, ECA-Net giảm chi phí channel attention bằng tương tác cục bộ giữa các kênh, còn CA giữ thông tin vị trí cho mạng nhẹ. Trong nhóm Transformer, DeiT và AugReg giảm yêu cầu dữ liệu bằng công thức huấn luyện, ConViT giảm bằng cấu trúc, Swin giảm chi phí tính toán bằng cửa sổ.
+
+\item \textbf{Chi phí và lợi ích.} Trên ResNet-50, các module attention cho CNN tăng top-1 khoảng 1,5 đến 2,3 điểm so với baseline của từng bài báo (mức tăng cụ thể thay đổi theo backbone và bộ dữ liệu); FLOPs gần như không đổi nhưng số tham số có thể tăng 10–20\% và độ trễ thực tế tăng đáng kể (ví dụ CBAM đạt 1213 FPS so với 1805 FPS của ECA-Net \cite{ref3}). Trong khi đó, ViT nâng trần hiệu năng nhưng cần dữ liệu hoặc chi phí tính toán lớn (86M đến 632M tham số).
+
+\item \textbf{Điều kiện đánh giá khác nhau.} Các bài khác nhau về recipe huấn luyện, độ phân giải, dữ liệu tiền huấn luyện, cách đếm tham số (ResNet-50 là 25,56M ở \cite{ref2} nhưng 24,37M ở \cite{ref3}) và phần cứng đo tốc độ, nên không thể xếp hạng chéo. Trong các công trình nền tảng được chọn đối chiếu ở Bảng~\ref{tab:2.2}, nhóm chưa tìm thấy nghiên cứu nào so sánh trực tiếp ba mô hình CNN nền, CNN tích hợp CBAM và ViT trên cùng bộ dữ liệu và theo quy trình thực nghiệm dự kiến của đồ án.
+
+\end{enumerate}
+
+\section{Khuyết điểm còn tồn đọng và định hướng của báo cáo}\label{sec:2.5}
+
+Bảng~\ref{tab:2.3} tóm tắt các khuyết điểm còn lại theo công đoạn và nêu nên cải tiến độ chính xác hay độ phức tạp tính toán.
+
+Từ đó có thể trả lời hai câu hỏi của chương.
+
+\textbf{Người ta đã làm gì rồi?} Nhánh CNN chứng minh rằng một module attention nhỏ cắm vào mạng nền có thể cải thiện độ chính xác phân loại với mức tăng FLOPs rất thấp; sau SENet, các hướng cải tiến tách thành nhiều nhánh khác nhau như CBAM (bổ sung spatial attention), ECA-Net (giảm chi phí bằng tương tác cục bộ giữa các kênh) và Coordinate Attention (giữ thông tin vị trí). Nhánh Transformer chứng minh self-attention có thể thay thế CNN làm khung xử lý chính (ViT) và đã được cải thiện về hiệu quả dữ liệu (DeiT, ConViT, AugReg) cũng như chi phí tính toán (Swin).
+
+\textbf{Nhóm muốn làm gì?} Báo cáo không đề xuất cơ chế attention mới. Thay vào đó, nhóm nhắm vào khoảng trống ở dòng cuối của Bảng~\ref{tab:2.3}: cài đặt lại và so sánh ba mô hình đại diện gồm CNN cơ sở, CNN tích hợp CBAM và ViT trên cùng tập dữ liệu, cùng cách chia dữ liệu, cùng quy trình tiền xử lý/tăng cường dữ liệu, cùng phần cứng và cùng bộ độ đo (chi tiết các thành phần giữ chung và điều chỉnh theo kiến trúc được trình bày ở Chương 4). Việc so sánh đo \textit{đồng thời} độ chính xác (top-1, top-5) và độ phức tạp tính toán (số tham số, FLOPs, thông lượng/độ trễ), kết hợp trực quan hóa bản đồ Grad-CAM (cho CNN và CBAM như trong \cite{ref2}) và bản đồ attention (cho ViT) để quan sát vùng ảnh có đóng góp nổi bật và thảo luận giới hạn của cách diễn giải này. Qua đó, báo cáo kiểm chứng trên thực nghiệm các câu hỏi nghiên cứu RQ1–RQ3 đã đặt ra ở Chương 1.
+
+\input{tables/tab23}

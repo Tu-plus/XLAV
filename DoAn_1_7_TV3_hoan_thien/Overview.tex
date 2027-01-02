@@ -1,0 +1,156 @@
+\chapter{Giới thiệu}\label{ch:1}
+
+\section{Bối cảnh chung}\label{sec:1.1}
+
+Phân loại ảnh là bài toán gán một nhãn lớp cho một bức ảnh, và là nền tảng của nhiều tác vụ thị giác máy tính khác như phát hiện vật thể hay phân vùng ảnh. Bộ dữ liệu và cuộc thi ImageNet \cite{ref10} là thước đo chuẩn để so sánh các phương pháp trong bài toán này.
+
+Trong nhiều năm, mạng nơ-ron tích chập (CNN) là mô hình chủ đạo. Các hướng cải thiện CNN truyền thống là tăng độ sâu (ResNet, 11), tăng độ rộng và tăng số nhánh song song \cite{ref2}. Một hướng khác là \textit{attention}: thay vì xử lý mọi kênh đặc trưng và mọi vị trí như nhau, mạng học cách nhấn mạnh thông tin quan trọng và làm mờ phần còn lại \cite{ref12}. SENet \cite{ref1} đề xuất channel attention và đạt hạng nhất cuộc thi ILSVRC 2017; CBAM \cite{ref2} bổ sung spatial attention và ghép hai loại theo thứ tự tuần tự. Cả hai đều là module nhỏ gắn thêm vào một mạng CNN có sẵn.
+
+Song song đó, Transformer \cite{ref13} cho thấy có thể xây dựng mô hình xử lý chuỗi chủ yếu dựa trên self-attention, thay cho các thành phần hồi tiếp và tích chập thường dùng trong nhiều mô hình ngôn ngữ trước đó. Vision Transformer (ViT, 5) đem ý tưởng này sang ảnh bằng cách cắt ảnh thành các patch, đưa vào Transformer dưới dạng chuỗi embedding và xử lý bằng self-attention, không dùng các tầng tích chập trong phần trích xuất đặc trưng chính (phép chiếu patch về mặt toán học tương đương một lớp tuyến tính, dù trên thực tế thường được cài đặt bằng một tầng tích chập có bước trượt bằng kích thước patch $P$). Khi được tiền huấn luyện trên dữ liệu đủ lớn, ViT đạt kết quả cạnh tranh với các CNN mạnh nhất \cite{ref5,ref14}.
+
+Như vậy hiện có hai cách đưa “sự chú ý” vào bài toán phân loại ảnh, khác nhau về bản chất và cấp độ kiến trúc: channel–spatial attention là module điều chỉnh đặc trưng gắn thêm trong CNN, còn self-attention là khung xử lý cốt lõi của ViT.
+
+\section{Động lực nghiên cứu}\label{sec:1.2}
+
+\subsection{Ý nghĩa khoa học}\label{sec:1.2.1}
+
+\begin{itemize}
+
+\item Hai cơ chế dựa trên những \textit{thiên kiến quy nạp} (inductive bias) khác nhau về ảnh. CNN có thiên kiến phù hợp với cấu trúc ảnh, đặc biệt là tính cục bộ và chia sẻ trọng số; nhờ đó, các đặc trưng có thể được nhận biết ở nhiều vị trí. Ngược lại, ViT chỉ giữ lại giả định ở mức patch (chia ảnh thành lưới) và mã hóa vị trí (position embedding), còn tính cục bộ và tính bất biến tịnh tiến phải được học từ dữ liệu \cite{ref5}. Nghiên cứu về biểu diễn bên trong cho thấy hai kiểu mạng học được các đặc trưng khác nhau rõ rệt \cite{ref15}. Hiểu đóng góp của mỗi cơ chế cho bài toán phân loại giúp xác định khi nào nên sử dụng mô hình nào.
+
+\item Các công trình liên quan thường sử dụng những bộ dữ liệu, chiến lược tiền huấn luyện, quy trình huấn luyện và độ đo khác nhau, nên kết quả giữa các nghiên cứu khó đối chiếu trực tiếp. Trong phạm vi các công trình nền tảng được khảo sát ở Chương 2, chưa có nghiên cứu nào so sánh trực tiếp ba mô hình đại diện gồm CNN nền, CNN tích hợp CBAM và ViT trên cùng bộ dữ liệu, với cùng quy trình huấn luyện và đánh giá mà đồ án sử dụng. Vì vậy, báo cáo tiến hành thực nghiệm đối chứng các mô hình này dưới một thiết lập thống nhất nhằm phân tích sự khác biệt giữa hai cơ chế attention và làm rõ các yếu tố ảnh hưởng đến độ chính xác cũng như chi phí tính toán.
+
+\end{itemize}
+
+\subsection{Ý nghĩa thực tiễn}\label{sec:1.2.2}
+
+\begin{itemize}
+
+\item Module attention cho CNN như CBAM có thể cắm trực tiếp vào mạng có sẵn, làm tăng FLOPs không đáng kể ($\approx $ 0$,$16\% trên ResNet-50) nhưng tăng số tham số khoảng 10\% trên ResNet-50 và khoảng 20\% trên MobileNet \cite{ref2}; ngoài ra, độ trễ suy luận thực tế còn cao hơn mức mà FLOPs gợi ý \cite{ref3}. Các biến thể nhẹ hơn cũng được thiết kế cho thiết bị di động \cite{ref4}. Do đó, người dùng cần biết mức cải thiện độ chính xác tương ứng với chi phí thực tế thêm vào.
+
+\item ViT nâng trần hiệu năng nhưng đòi hỏi nhiều dữ liệu hoặc tính toán hơn \cite{ref5,ref14}. Khi dữ liệu và phần cứng hạn chế, như phần lớn bối cảnh thực tế, cần đánh giá rõ đánh đổi giữa độ chính xác và chi phí.
+
+\item Mô hình phân loại thường là mạng nền (backbone) cho phát hiện vật thể và phân vùng ảnh, nên kết luận về cơ chế attention tốt cho phân loại có thể tái sử dụng cho các tác vụ đó.
+
+\end{itemize}
+
+\section{Phát biểu bài toán}\label{sec:1.3}
+
+Mục tiêu là xây dựng một hệ thống nhận ảnh màu và dự đoán nhãn lớp của ảnh. Vì CBAM là một module bổ sung cho CNN còn self-attention là thành phần cốt lõi của ViT, báo cáo không so sánh hai cơ chế như hai khối tương đương độc lập, mà khảo sát và so sánh các mô hình đại diện trên cùng bài toán phân loại ảnh gồm: CNN nền, CNN tích hợp CBAM và ViT, đánh giá đồng thời độ chính xác lẫn độ phức tạp tính toán.
+
+\subsection{Input và Output}\label{sec:1.3.1}
+
+Đầu vào là một ảnh màu \textbf{x} $\in $ $\mathbb{R}^{H\times W\times 3}$, với $H$, $W$ là chiều cao và chiều rộng, và 3 là ba kênh màu RGB.
+
+Giả sử bài toán có $K$ lớp. Đầu ra là vector xác suất $\mathbf{p}=(p_1,\dots,p_K)$ với $p_k\in[0,1]$ và $\sum_{k=1}^{K}p_k=1$, và nhãn dự đoán
+
+\[\hat{y}=\arg\max_{k\in\{1,\dots,K\}} p_k.\]
+
+\textbf{Đầu ra xác thực (ground truth).} Với mỗi ảnh huấn luyện \textbf{x}$_{i}$, nhãn thật $y_{i} \in $ $\{$1$, . . . , K\}$ do con người gán, mỗi ảnh một nhãn lớp. Tập huấn luyện là $D$ = $\{$(\textbf{x}$_{i}, y_{i}$)$\}^{N}_{i=1}$. Nhãn thật chỉ được dùng ở giai đoạn huấn luyện và đánh giá; khi dự đoán, hệ thống chỉ nhận \textbf{x}.
+
+\subsection{Framework chung của hệ thống}\label{sec:1.3.2}
+
+Hình~\ref{fig:1.1} mô tả ba công đoạn (CĐ) chung của hệ thống, chưa gắn với phương pháp cụ thể:
+
+\begin{itemize}
+
+\item \textbf{CĐ1 – Tiền xử lý và biểu diễn đầu vào:} chuẩn hóa ảnh và biến đổi thành dạng mà mô hình xử lý được;
+
+\item \textbf{CĐ2 – Trích xuất đặc trưng có attention:} tính biểu diễn đặc trưng của ảnh, trong đó cơ chế attention quyết định phần nào của đặc trưng được nhấn mạnh;
+
+\item \textbf{CĐ3 – Phân loại:} ánh xạ biểu diễn đặc trưng thành vector xác suất \textbf{p} và nhãn $\hat{y}$.
+
+\end{itemize}
+
+Hai giai đoạn vận hành khác nhau. Ở \textit{giai đoạn huấn luyện}, nhãn thật $y$ và hàm mất mát $L$ được dùng để cập nhật tham số của CĐ2 và CĐ3 (và các tham số của CĐ1 nếu có). Ở \textit{giai đoạn kiểm thử}, tham số được cố định và hệ thống đi qua ba công đoạn để cho ra \textbf{p} và $\hat{y}$.
+
+\input{tables/fig11}
+
+\subsection{Các ẩn số cần tìm ở từng công đoạn}\label{sec:1.3.3}
+
+Có hai loại đại lượng cần xác định: \textit{lựa chọn thiết kế} (đặt trước khi huấn luyện) và \textit{tham số học được} $\theta $ (tìm bằng huấn luyện). Trọng số attention khác với hai loại trên: chúng không phải tham số mà là đại lượng được \textit{tính từ đầu vào} bằng các tham số học được.
+
+\begin{itemize}
+
+\item \textbf{CĐ1 – Tiền xử lý và biểu diễn đầu vào.} Cần chọn kích thước ảnh sau khi biến đổi, cách chuẩn hóa giá trị điểm ảnh, các phép tăng cường dữ liệu (cắt, lật, ...) và dạng biểu diễn đưa vào mô hình (tensor đặc trưng hoặc chuỗi các patch, cùng kích thước patch). Đây chủ yếu là lựa chọn thiết kế; trong trường hợp biểu diễn patch có phép chiếu tuyến tính thì ma trận chiếu là tham số học được.
+
+\item \textbf{CĐ2 – Trích xuất đặc trưng có attention.} Cần học tham số $\theta _{\text{feat}}$ của phần trích xuất đặc trưng và tham số $\theta _{\text{att}}$ của cơ chế attention, để từ \textbf{x} tính ra biểu diễn đặc trưng \textbf{f} và các trọng số attention. Với CNN kèm CBAM, $\theta _{\text{feat}}$ gồm các bộ lọc tích chập của mạng nền, còn $\theta _{\text{att}}$ gồm các trọng số của MLP dùng chung ở nhánh kênh và nhân tích chập 7$\times $7 ở nhánh không gian. Với ViT, các tham số cần học gồm ma trận chiếu patch, embedding vị trí, token phân loại và các ma trận chiếu $W^{Q}$, $W^{K}$, $W^{V}$ cùng MLP trong mỗi tầng. Công thức cụ thể được trình bày ở Chương 3.
+
+\item \textbf{CĐ3 – Phân loại.} Cần học tham số $\theta _{\text{cls}}$ của bộ phân loại để ánh xạ \textbf{f} thành $K$ điểm số, rồi thành \textbf{p}.
+
+\end{itemize}
+
+\subsection{Giai đoạn huấn luyện và đánh giá}\label{sec:1.3.4}
+
+\textbf{Huấn luyện.} Ẩn số chung của toàn hệ thống là $\theta $ = $\{\theta _{\text{feat}}, \theta _{\text{att}}, \theta _{\text{cls}}\}$, tìm bằng cách cực tiểu hóa hàm mất mát trên tập huấn luyện:
+
+\[\theta^{*}=\arg\min_{\theta}\frac{1}{N}\sum_{i=1}^{N}L\bigl(\mathbf{p}_i(\theta),y_i\bigr),\]
+trong đó $L$ đo độ lệch giữa vector xác suất dự đoán \textbf{p}$_{i}$ và nhãn thật $y_{i}$ (với phân loại nhiều lớp thường dùng cross-entropy, $L$ = $-$ log $p_{i,yi}$), và thuật toán tối ưu dựa trên gradient cập nhật $\theta $.
+
+\textbf{Đánh giá.} Trên tập kiểm thử không dùng để cập nhật tham số, hiệu năng được đo ở hai mặt:
+
+\begin{itemize}
+
+\item \textit{Độ chính xác:} độ chính xác top-1, $\frac{1}{N_{\text{test}}}\sum_i \mathbf{1}[\hat{y}_i=y_i]$, và top-5. Nếu các lớp mất cân bằng thì bổ sung các độ đo theo lớp (như macro-F1).
+
+\item \textit{Độ phức tạp tính toán:} số tham số, số phép tính (FLOPs) và thông lượng hoặc độ trễ suy luận (được đo dưới cùng điều kiện phần cứng, kích thước đầu vào và batch size, trình bày cụ thể ở Chương 4).
+
+\end{itemize}
+
+Cross-entropy là hàm mất mát thay thế (surrogate loss) khả vi cho sai số phân loại 0–1, thường dùng để huấn luyện mô hình phân loại bằng gradient. Giá trị mất mát và độ chính xác có liên quan nhưng không đồng nhất, vì vậy báo cáo theo dõi riêng cả hai và dùng cùng một bộ độ đo cho mọi mô hình để đảm bảo tính nhất quán khi đánh giá.
+
+\subsection{Thách thức của bài toán}\label{sec:1.3.5}
+
+Phân loại ảnh khó vì cùng một lớp có thể trông rất khác nhau và các lớp khác nhau có thể trông giống nhau:
+
+\begin{itemize}
+
+\item \textbf{Biến thiên trong cùng lớp:} khác biệt về hình dạng, màu sắc, kích thước và tư thế của đối tượng;
+
+\item \textbf{Điều kiện chụp:} thay đổi góc nhìn, ánh sáng, tỷ lệ, bị che khuất một phần;
+
+\item \textbf{Nền phức tạp:} vật thể cần nhận diện chỉ chiếm một phần ảnh, lẫn với nền và các vật khác;
+
+\item \textbf{Giống nhau giữa các lớp:} các lớp gần nhau về ngoại hình (phân loại mịn);
+
+\item \textbf{Dữ liệu hạn chế hoặc mất cân bằng:} ít mẫu mỗi lớp làm các mô hình ít thiên kiến quy nạp như ViT khó học hơn.
+
+\end{itemize}
+
+Tập dữ liệu dùng ở Chương 4 phản ánh một phần các thách thức trên trong phạm vi quy mô và độ phân giải của nó; do đó, các kết luận thực nghiệm của báo cáo được diễn giải gắn liền với phạm vi dữ liệu và thiết lập này, không suy rộng tuyệt đối sang ảnh độ phân giải cao hay mọi bài toán thực tế khác.
+
+\subsection{Câu hỏi nghiên cứu và phạm vi báo cáo}\label{sec:1.3.6}
+
+Để định hướng rõ quá trình khảo sát và thực nghiệm, báo cáo tập trung trả lời ba câu hỏi nghiên cứu sau:
+
+\begin{itemize}
+
+\item \textbf{RQ1:} Khi gắn CBAM vào mạng CNN nền, độ chính xác phân loại cải thiện bao nhiêu và đi kèm mức chi phí tính toán (tham số, FLOPs, tốc độ suy luận) như thế nào?
+
+\item \textbf{RQ2:} Trong điều kiện dữ liệu quy mô nhỏ hoặc vừa và huấn luyện dưới cùng một thiết lập, ViT thể hiện ra sao so với CNN nền và CNN tích hợp CBAM?
+
+\item \textbf{RQ3:} Thông qua trực quan hóa bản đồ attention và Grad-CAM, các mô hình có xu hướng tập trung vào những vùng đặc trưng nào trên ảnh, và cách diễn giải này có giới hạn gì?
+
+\end{itemize}
+
+\textbf{Phạm vi báo cáo.} Báo cáo giới hạn trong bài toán phân loại ảnh có giám sát trên tập dữ liệu quy mô nhỏ/vừa, không đề xuất cơ chế attention mới mà tập trung khảo sát, cài đặt lại và thực nghiệm đối chứng ba mô hình đại diện (CNN nền, CNN tích hợp CBAM và ViT).
+
+\section{Đóng góp của báo cáo}\label{sec:1.4}
+
+Báo cáo khảo sát và so sánh các mô hình đại diện cho hai hướng tiếp cận attention trong phân loại ảnh: Channel–Spatial Attention dựa trên CBAM trong CNN và Self-Attention trong ViT. Đóng góp cụ thể gồm:
+
+\begin{itemize}
+
+\item \textbf{Khảo sát có hệ thống các công trình liên quan (Chương 2).} Trình bày dòng phát triển từ SENet, CBAM, ECA-Net, Coordinate Attention đến Transformer, ViT, DeiT, ConViT, Swin Transformer; mỗi giải pháp được mô tả theo cùng dàn bài ba công đoạn, so sánh trong một bảng, và chỉ ra các khuyết điểm còn tồn đọng.
+
+\item \textbf{Trình bày nguyên lý hai cơ chế (Chương 3).} Làm rõ Channel Attention và Spatial Attention của CBAM, và Self-Attention của ViT, theo trình tự các công đoạn của framework, kèm công thức, thuật toán và minh họa.
+
+\item \textbf{Cài đặt và thực nghiệm dưới cùng một thiết lập (Chương 4).} Cài đặt CNN cơ sở, CNN tích hợp CBAM và ViT; huấn luyện và kiểm thử trên cùng tập dữ liệu, cùng cách chia dữ liệu, cùng quy trình tăng cường dữ liệu và cùng độ đo, nhằm trả lời các câu hỏi nghiên cứu RQ1–RQ3.
+
+\item \textbf{Đánh giá đồng thời độ chính xác và độ phức tạp tính toán, kèm trực} \textbf{quan hóa.} Báo cáo đo độ chính xác (top-1, top-5) cùng số tham số, FLOPs và thông lượng/độ trễ trong điều kiện đo xác định; đồng thời trực quan hóa bản đồ Grad-CAM và bản đồ attention để quan sát vùng ảnh có đóng góp nổi bật và thảo luận giới hạn của cách diễn giải này.
+
+\end{itemize}
+
+\section{Bố cục báo cáo}\label{sec:1.5}
+
+Báo cáo gồm năm chương. Chương 1 trình bày bối cảnh, động lực, phát biểu bài toán, câu hỏi nghiên cứu và đóng góp. Chương 2 khảo sát các công trình liên quan và so sánh các giải pháp. Chương 3 trình bày CNN với CBAM và ViT với Self-Attention. Chương 4 mô tả cài đặt, dữ liệu và thử nghiệm. Chương 5 tổng kết kết quả theo các câu hỏi nghiên cứu, nêu hạn chế và hướng phát triển.

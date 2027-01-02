@@ -1,0 +1,30 @@
+{\footnotesize
+\begin{longtable}{@{}L{2.0cm}L{2.5cm}L{3.6cm}L{3.0cm}L{3.1cm}@{}}
+\caption{So sánh các giải pháp theo ba công đoạn của hệ thống phân loại ảnh (cột CĐ3 kèm tóm tắt quy trình huấn luyện ở giai đoạn huấn luyện). Ký hiệu: CĐ = công đoạn; “kế thừa” nghĩa là giữ nguyên thiết lập của mạng nền.}\label{tab:2.1}\\
+\toprule
+\textbf{Giải pháp} & \textbf{CĐ1: biểu diễn đầu vào} & \textbf{CĐ2: trích xuất đặc trưng có attention} & \textbf{CĐ3: phân loại} & \textbf{Khuyết điểm còn lại} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Giải pháp} & \textbf{CĐ1: biểu diễn đầu vào} & \textbf{CĐ2: trích xuất đặc trưng có attention} & \textbf{CĐ3: phân loại} & \textbf{Khuyết điểm còn lại} \\
+\midrule
+\endhead
+\midrule\multicolumn{5}{r}{(còn tiếp)}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{5}{l}{\textit{Nhóm A: attention gắn vào mạng CNN (CNN vẫn là khung chính)}}\\
+\midrule
+SENet \cite{ref1}\newline CVPR 2018 & Kế thừa (ảnh cắt ngẫu nhiên 224\textsuperscript{2}, lật ngang) & Chỉ channel attention: GAP → FC giảm chiều ($r=16$) → ReLU → FC → sigmoid, nhân lại vào từng kênh; gắn trong nhánh residual & Kế thừa (GAP + FC + softmax); SGD, momentum 0,9 & Không bảo toàn tường minh thông tin vị trí do GAP; giảm chiều làm liên hệ kênh–trọng số gián tiếp \cite{ref3}; thêm $\approx$2,5M tham số \\\addlinespace
+CBAM \cite{ref2}\newline ECCV 2018 & Kế thừa & Channel attention (Avg + Max pooling, MLP dùng chung) rồi spatial attention (Avg + Max theo kênh, conv $7\times7$), ghép tuần tự & Kế thừa (GAP + FC + softmax); huấn luyện end-to-end 90 epoch & Spatial attention dùng conv $7\times7$ nên tương tác trực tiếp giới hạn trong vùng lân cận, nén kênh về 2 bản đồ \cite{ref4}; chậm hơn SE khi suy luận \cite{ref3} \\\addlinespace
+ECA-Net \cite{ref3}\newline CVPR 2020 & Kế thừa & Channel attention: GAP → conv 1D kernel $k$ (chọn tự động theo $C$), không giảm chiều & Kế thừa (GAP + FC + softmax); SGD 100 epoch (ResNet) & Không có spatial attention hay thông tin vị trí \\\addlinespace
+Coordinate Attention \cite{ref4}\newline CVPR 2021 & Kế thừa & Hai pooling 1D (theo hàng, theo cột), conv $1\times1$ chung ($r=32$), tách thành hai bản đồ $g^h$, $g^w$ rồi nhân vào & Kế thừa; thiết kế cho mạng di động (MobileNetV2/NeXt), SGD & Mới thử chủ yếu trên mạng nhẹ; tăng độ trễ so với SE (17–19 ms so với 16–18 ms trên Pixel 4) \\\addlinespace
+\midrule
+\multicolumn{5}{l}{\textit{Nhóm B: self-attention và Vision Transformer (attention là khung chính)}} \\
+\midrule
+ViT \cite{ref5}\newline ICLR 2021 & Cắt patch $16\times16$ (hoặc 14, 32), chiếu tuyến tính, thêm token [class] và position embedding 1D & Chồng $L$ khối multi-head self-attention + MLP (LayerNorm, residual); mọi patch nhìn mọi patch & Đầu MLP trên token [class]; tiền huấn luyện có nhãn trên JFT-300M, rồi fine-tune & Bản gốc nhạy với quy mô dữ liệu và recipe huấn luyện (kém ResNet khi chỉ huấn luyện trên ImageNet-1K với thiết lập gốc); chi phí $O(N^2)$ theo số patch \\\addlinespace
+DeiT \cite{ref6}\newline ICML 2021 & Như ViT, thêm augmentation mạnh (RandAugment, Mixup, CutMix, Random Erasing, repeated augmentation) & Giữ kiến trúc ViT, thêm token distillation đi qua cùng self-attention & Loss cross-entropy trên token [class] cộng loss chưng cất từ thầy CNN (hard distillation); AdamW; chỉ dùng ImageNet-1K & Phụ thuộc mô hình thầy CNN; huấn luyện dài (1000 epoch cho kết quả tốt nhất) \\\addlinespace
+ConViT \cite{ref7}\newline ICML 2021 & Như DeiT & Thay 10 khối đầu bằng GPSA: attention vị trí có cổng $\sigma(\lambda)$, khởi tạo giống convolution rồi tự do thoát ra & Như DeiT (huấn luyện từ đầu trên ImageNet-1K) & Chậm hơn DeiT cùng cỡ (305 so với 587 ảnh/s, mức S); mới thử phân loại \\\addlinespace
+Swin Transformer \cite{ref8}\newline ICCV 2021 & Patch $4\times4$, chiếu tuyến tính; gộp patch ($2\times2$) qua bốn giai đoạn tạo kim tự tháp đặc trưng & Self-attention trong cửa sổ $M\times M$ ($M=7$), luân phiên cửa sổ dịch; cộng relative position bias; chi phí tuyến tính theo kích thước ảnh & GAP + lớp tuyến tính; AdamW 300 epoch trên ImageNet-1K, hoặc tiền huấn luyện ImageNet-22K & Kiến trúc phức tạp hơn ViT; ràng buộc cục bộ do cửa sổ được thiết kế sẵn \\\addlinespace
+AugReg \cite{ref9}\newline TMLR 2022 & Quét 7 mức augmentation (RandAugment, Mixup) trên ViT chuẩn & Không đổi (ViT/hybrid chuẩn) & Quét dropout, stochastic depth, weight decay; so sánh ImageNet-1K/21K; không đề xuất kiến trúc mới & Là nghiên cứu thực nghiệm về recipe; mô hình quá nhỏ hoặc huấn luyện ngắn mà áp AugReg mạnh thì kém đi \\\addlinespace
+\end{longtable}}

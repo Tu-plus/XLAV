@@ -1,0 +1,8 @@
+main.pdf
+main.log
+*.aux
+*.toc
+*.lof
+*.lot
+*.out
+__pycache__/

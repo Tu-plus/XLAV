@@ -1,0 +1,313 @@
+\chapter{Phương pháp}\label{ch:3}
+
+\section{Sơ đồ tổng thể}\label{sec:3.1}
+
+\input{tables/fig31}
+
+\section{CNN với CBAM}\label{sec:3.2}
+
+\subsection{Nguyên lý}\label{sec:3.2.1}
+
+Trong CNN, mỗi lớp tích chập trộn thông tin liên kênh và thông tin không gian trong một vùng lân cận cục bộ để tạo ra đặc trưng. Cách trộn này xử lý mọi kênh và mọi vị trí như nhau, trong khi thực tế chỉ một phần nhỏ kênh và vùng ảnh thực sự mang thông tin về đối tượng cần nhận dạng. Cơ chế attention giải quyết vấn đề này bằng cách gán trọng số động theo nội dung đầu vào để nhấn mạnh đặc trưng quan trọng và nén đặc trưng nhiễu. Khảo sát của Guo và cộng sự \cite{ref12} mô tả chung cơ chế này dưới dạng Attention = $f$($g$(\textbf{x})$,$ \textbf{x}), trong đó $g$(\textbf{x}) sinh ra bản đồ attention còn $f$ dùng bản đồ đó để xử lý lại đầu vào.
+
+Convolutional Block Attention Module (CBAM) \cite{ref2} áp dụng ý tưởng trên cho một feature map trung gian \textbf{F} $\in $ $\mathbb{R}^{C\times H\times W}$ bằng cách trả lời tuần tự hai câu hỏi bổ sung cho nhau:
+
+\begin{itemize}
+
+\item \textbf{Kênh nào quan trọng} (“what”): mỗi kênh của feature map có thể xem như một bộ phát hiện đặc trưng, nên attention theo kênh quyết định phát hiện nào đáng chú ý;
+
+\item \textbf{Vị trí nào quan trọng} (“where”): attention theo không gian chỉ ra vùng chứa thông tin, bổ trợ cho attention theo kênh.
+
+\end{itemize}
+
+\input{tables/fig32}
+
+Theo cách phân loại của khảo sát \cite{ref12}, CBAM thuộc nhóm \textit{channel \& spatial attention}, trong đó bản đồ attention của kênh và của không gian được dự đoán riêng rẽ. Cách này khác với Residual Attention Network \cite{ref17} vốn dự đoán trực tiếp bản đồ attention 3 chiều (cao, rộng, kênh) nên tốn nhiều tính toán. Việc tách thành hai bản đồ 1D và 2D giúp CBAM giảm đáng kể chi phí tham số và tính toán \cite{ref2}. Nhờ đó CBAM là mô-đun nhẹ, có thể gắn vào kiến trúc CNN bất kỳ và huấn luyện end-to-end cùng mạng gốc.
+
+Cụ thể, với đầu vào \textbf{F}, CBAM suy ra tuần tự một bản đồ attention kênh \textbf{M}$_{c} \in $ $\mathbb{R}^{C\times 1\times 1}$ và một bản đồ attention không gian \textbf{M}$_{s} \in $ $\mathbb{R}^{1\times H\times W}$. Hình~\ref{fig:3.2} minh họa tổng quan mô-đun.
+
+\subsection{Channel attention}\label{sec:3.2.2}
+
+Mô-đun này khai thác quan hệ giữa các kênh. Để tính attention kênh hiệu quả, CBAM nén chiều không gian của feature map bằng pooling toàn cục. Mô-đun Squeeze-and-Excitation (SE) \cite{ref1} chỉ dùng average pooling. Woo và cộng sự \cite{ref2} lập luận rằng max pooling cung cấp thêm một manh mối về các đặc trưng nổi bật nhất của đối tượng: average pooling mã hóa thống kê toàn cục theo kiểu “mềm”, còn max pooling mã hóa mức độ của phần nổi bật nhất. Vì vậy CBAM dùng cả hai.
+
+Hai bộ mô tả ngữ cảnh không gian được tạo ra từ \textbf{F}:
+
+\begin{equation}
+\mathbf{F}^{c}_{\text{avg}}=\mathrm{AvgPool}(\mathbf{F}),\qquad \mathbf{F}^{c}_{\text{max}}=\mathrm{MaxPool}(\mathbf{F}),
+\end{equation}
+cả hai đều thuộc $\mathbb{R}^{C\times 1\times 1}$. Hai bộ mô tả này được đưa qua cùng một mạng MLP dùng chung một lớp ẩn, rồi cộng từng phần tử và qua hàm sigmoid:
+
+\begin{equation}
+\mathbf{M_c}(\mathbf{F})=\sigma\Bigl(\mathbf{W_1}(\mathbf{W_0}(\mathbf{F}^{c}_{\text{avg}}))+\mathbf{W_1}(\mathbf{W_0}(\mathbf{F}^{c}_{\text{max}}))\Bigr),
+\end{equation}
+trong đó $\sigma $ là hàm sigmoid, \textbf{W}$_{0} \in $ $\mathbb{R}^{C/r\times C}$, \textbf{W}$_{1} \in $ $\mathbb{R}^{C\times C/r}$, và hàm kích hoạt ReLU được áp dụng sau \textbf{W}$_{0}$. Hệ số giảm chiều $r$ làm kích thước lớp ẩn bằng $C/r$ để hạn chế số tham số; bài báo gốc chọn $r$ = 16. Trọng số \textbf{W}$_{0},$ \textbf{W}$_{1}$ được chia sẻ cho cả hai nhánh pooling, vì hai bộ mô tả cùng nằm trong một không gian ngữ nghĩa, nên việc chia sẻ vừa tiết kiệm tham số vừa không làm tăng số tham số so với SE.
+
+\input{tables/tab3132}
+
+Bảng~\ref{tab:3.1} (ablation trên ResNet-50, ImageNet-1K) cho thấy max pooling hiệu quả gần ngang average pooling, và dùng đồng thời cả hai cho kết quả tốt nhất.
+
+\subsection{Spatial attention}\label{sec:3.2.3}
+
+Mô-đun này khai thác quan hệ không gian giữa các đặc trưng để chỉ ra \textit{vị trí} chứa thông tin, đồng thời bổ sung cho attention kênh. Đầu vào của mô-đun là feature map đã được tinh chỉnh theo kênh, \textbf{F}$'$ (xem Mục~\ref{sec:3.2.4}). Mô-đun lần lượt thực hiện:
+
+\begin{enumerate}
+
+\item áp dụng average pooling và max pooling \textit{dọc theo trục kênh}, tạo hai bản đồ 2D \textbf{F}$^{s}_{\text{avg}},$ \textbf{F}$^{s}_{\text{max}} \in $ $\mathbb{R}^{1\times H\times W}$; pooling theo chiều kênh được chỉ ra là có tác dụng làm nổi bật vùng giàu thông tin \cite{ref2};
+
+\item ghép hai bản đồ này lại thành một bộ mô tả đặc trưng 2 kênh;
+
+\item áp dụng một lớp tích chập tiêu chuẩn kích thước 7 $\times $ 7 rồi hàm sigmoid:
+
+\begin{equation}
+\mathbf{M_s}(\mathbf{F})=\sigma\Bigl(f^{7\times7}([\mathrm{AvgPool}(\mathbf{F});\mathrm{MaxPool}(\mathbf{F})])\Bigr)=\sigma\Bigl(f^{7\times7}([\mathbf{F}^{s}_{\text{avg}};\mathbf{F}^{s}_{\text{max}}])\Bigr),
+\end{equation}
+
+\end{enumerate}
+với $f^{7\times 7}$ là phép tích chập có kích thước bộ lọc 7 $\times $ 7. Trong cài đặt của đồ án, một lớp BatchNorm được đặt sau tích chập này và trước hàm sigmoid.
+
+Các lựa chọn thiết kế trên được kiểm chứng bằng ablation (Bảng~\ref{tab:3.2}): pooling tường minh theo kênh (trung bình và cực đại) cho kết quả tốt hơn tích chập 1 $\times $ 1 có trọng số học được, và kernel lớn ($k$ = 7) tốt hơn kernel nhỏ ($k$ = 3). Điều này gợi ý rằng cần một trường nhìn đủ rộng để xác định vùng quan trọng về mặt không gian \cite{ref2}.
+
+\input{tables/tab33}
+
+\input{tables/fig33}
+
+\subsection{Tích hợp vào backbone}\label{sec:3.2.4}
+
+\textbf{Vị trí trong mạng.} CBAM không phải một tầng đặt ở đầu hay cuối mạng, mà được chèn vào từng khối tích chập. Với ResNet, luồng xử lý tổng thể là:
+\begin{center}
+Ảnh $\to$ Conv đầu $\to$ Stage 1--4 (mọi residual block đều có CBAM) $\to$ Global average pooling $\to$ FC.
+\end{center}
+
+Quá trình attention tổng thể của CBAM được viết như sau:
+
+\begin{equation}\label{eq:cbam}
+\mathbf{F}'=\mathbf{M_c}(\mathbf{F})\otimes\mathbf{F},\qquad \mathbf{F}''=\mathbf{M_s}(\mathbf{F}')\otimes\mathbf{F}'
+\end{equation}
+trong đó $\otimes $ là phép nhân từng phần tử. Khi nhân, giá trị attention được broadcast: attention kênh được sao chép dọc theo chiều không gian và attention không gian được sao chép dọc theo chiều kênh. \textbf{F}$''$ là đầu ra cuối cùng đã được tinh chỉnh.
+
+\textbf{Thứ tự sắp xếp.} Hai mô-đun có thể được đặt song song hoặc tuần tự. Bảng~\ref{tab:3.3} cho thấy sắp xếp tuần tự cho kết quả tốt hơn song song, và thứ tự kênh trước, không gian sau tốt hơn một chút so với thứ tự ngược lại. Tất cả các cách sắp xếp đều tốt hơn việc chỉ dùng attention kênh, cho thấy việc kết hợp cả hai loại attention là có ích. Do đó CBAM dùng thiết kế tuần tự, kênh trước \cite{ref2}, đúng như phương trình~\eqref{eq:cbam}.
+
+\textbf{Vị trí gắn trong residual block.} Gọi $\mathbf{X}$ là đầu vào của khối. Nhánh tích chập tạo ra $\mathbf{F}$ từ $\mathbf{X}$, CBAM tinh chỉnh $\mathbf{F}$ thành $\mathbf{F}''$ theo phương trình~\eqref{eq:cbam}, sau đó $\mathbf{F}''$ được cộng với nhánh shortcut (Hình~\ref{fig:3.3}):
+\begin{equation}
+\mathbf{Y}=\mathrm{ReLU}(\mathbf{X}+\mathbf{F}'').
+\end{equation}
+Phép ReLU sau phép cộng được giữ như trong ResNet gốc \cite{ref11}; ở các khối giảm kích thước, $\mathbf{X}$ trên shortcut được thay bằng phép chiếu của nó. CBAM chỉ tác động lên nhánh tích chập và giữ nguyên shortcut, tương tự cách đặt SE trong SE-ResNet \cite{ref1}. Khác với BAM \cite{ref19} (đặt tại các điểm bottleneck của mạng), CBAM được đặt ở mọi khối.
+
+\textbf{Ý nghĩa của các đặc trưng trung gian.} $\mathbf{F}$, $\mathbf{F}'$ và $\mathbf{F}''$ có cùng kích thước $C\times H\times W$, khác nhau ở mức độ đã được tinh chỉnh (Bảng~\ref{tab:cbam-feat}).
+
+\begin{table}[htbp]
+\centering
+\caption{Các đặc trưng trong một residual block có CBAM.}\label{tab:cbam-feat}
+\begin{tabular}{|l|p{0.32\textwidth}|p{0.43\textwidth}|}
+\hline
+\textbf{Ký hiệu} & \textbf{Cách tạo} & \textbf{Ý nghĩa} \\
+\hline
+$\mathbf{F}$ & Đầu ra nhánh tích chập & Chưa được CBAM đánh trọng số \\
+\hline
+$\mathbf{F}'$ & $\mathbf{M_c}(\mathbf{F})\otimes\mathbf{F}$ & Đã đánh trọng số theo kênh (“cái gì”) \\
+\hline
+$\mathbf{F}''$ & $\mathbf{M_s}(\mathbf{F}')\otimes\mathbf{F}'$ & Đã đánh trọng số theo kênh và vị trí (“ở đâu”); đầu ra của CBAM \\
+\hline
+$\mathbf{Y}$ & $\mathrm{ReLU}(\mathbf{X}+\mathbf{F}'')$ & Đầu ra của residual block, không chỉ của riêng CBAM \\
+\hline
+\end{tabular}
+\end{table}
+
+Hai phép nhân chính là bước áp dụng attention. Do qua sigmoid, mỗi trọng số nằm trong khoảng $(0,1)$ và đóng vai trò một cổng mềm: giá trị gần 1 giữ gần như nguyên đặc trưng, giá trị gần 0 làm đặc trưng bị suy giảm mạnh. Trọng số được tính lại từ chính đặc trưng của từng ảnh, nên mỗi ảnh có một kiểu chú ý riêng. Ví dụ minh họa với ảnh con mèo: các kênh đáp ứng với tai, mắt, lông có thể nhận trọng số lớn trong $\mathbf{M_c}$, còn các vị trí thuộc nền cỏ có thể nhận trọng số nhỏ trong $\mathbf{M_s}$.
+
+\subsection{Giải thuật}\label{sec:cbam-algo}
+
+\textbf{Đầu vào:} đặc trưng $\mathbf{X}$ đi vào một residual block. \textbf{Đầu ra:} đặc trưng $\mathbf{Y}$ của khối.
+\begin{enumerate}
+\item Tính đầu ra nhánh tích chập $\mathbf{F}$ từ $\mathbf{X}$.
+\item Gộp trung bình và cực đại $\mathbf{F}$ theo chiều không gian, được hai vector $C\times1\times1$.
+\item Đưa hai vector qua MLP dùng chung, cộng lại, qua sigmoid để được $\mathbf{M_c}$.
+\item Tính $\mathbf{F}'=\mathbf{M_c}\otimes\mathbf{F}$.
+\item Gộp trung bình và cực đại $\mathbf{F}'$ theo trục kênh, rồi ghép thành tensor $2\times H\times W$.
+\item Đưa tensor này qua tích chập $7\times7$, BatchNorm và sigmoid để được $\mathbf{M_s}$.
+\item Tính $\mathbf{F}''=\mathbf{M_s}\otimes\mathbf{F}'$.
+\item Trả về $\mathbf{Y}=\mathrm{ReLU}(\mathbf{X}+\mathbf{F}'')$.
+\end{enumerate}
+Khi huấn luyện, sau lượt lan truyền xuôi qua toàn mạng, hàm mất mát được lan truyền ngược để cập nhật đồng thời tham số của CNN và CBAM.
+
+\subsection{Minh họa}\label{sec:cbam-example}
+
+Xét ví dụ giả định có hai kênh kích thước $2\times2$, với các trọng số attention được chọn để minh họa (không phải kết quả của mô hình đã huấn luyện):
+\[
+\mathbf{F}_{1}=\begin{bmatrix}8&0\\0&0\end{bmatrix},\qquad
+\mathbf{F}_{2}=\begin{bmatrix}2&2\\2&2\end{bmatrix}.
+\]
+Hai kênh có cùng giá trị trung bình là 2 nhưng giá trị cực đại lần lượt là 8 và 2. Giả sử $\mathbf{M_c}=(0{,}9;\,0{,}2)$, khi đó
+\[
+\mathbf{F}'_{1}=\begin{bmatrix}7{,}2&0\\0&0\end{bmatrix},\qquad
+\mathbf{F}'_{2}=\begin{bmatrix}0{,}4&0{,}4\\0{,}4&0{,}4\end{bmatrix}.
+\]
+Giả sử tiếp
+\[
+\mathbf{M_s}=\begin{bmatrix}0{,}9&0{,}2\\0{,}2&0{,}2\end{bmatrix},
+\]
+thu được
+\[
+\mathbf{F}''_{1}=\begin{bmatrix}6{,}48&0\\0&0\end{bmatrix},\qquad
+\mathbf{F}''_{2}=\begin{bmatrix}0{,}36&0{,}08\\0{,}08&0{,}08\end{bmatrix}.
+\]
+Tại vị trí góc trên trái, tỉ số giữa kênh 1 và kênh 2 tăng từ 4 lên 18, cho thấy đáp ứng nổi bật được giữ lại tương đối nhiều hơn. Tỉ số này thay đổi do gate kênh. Tác dụng của gate không gian thể hiện khi so giữa các vị trí: trong kênh 2, bốn giá trị ban đầu bằng nhau nhưng sau $\mathbf{M_s}$, vị trí góc trên trái lớn gấp 4,5 lần các vị trí còn lại.
+
+\subsection{Học tham số của CBAM}\label{sec:cbam-learn}
+
+CBAM được huấn luyện end-to-end cùng mạng gốc bằng một hàm mất mát phân loại duy nhất $\mathcal{L}$ (cross-entropy, Mục~\ref{sec:3.4}):
+\begin{equation}
+\theta^{*}=\arg\min_{\theta}\frac{1}{N}\sum_{i=1}^{N}\mathcal{L}\bigl(p_{\theta}(x_i),y_i\bigr),\qquad \theta=\{\theta_{\text{CNN}},\mathbf{W_0},\mathbf{W_1},\mathbf{W_s},\theta_{\text{BN}}\},
+\end{equation}
+trong đó $N$ là số ảnh huấn luyện và $\mathbf{W_s}$ là trọng số của tích chập $7\times7$ và $\theta_{\text{BN}}$ là tham số của lớp BatchNorm ở nhánh không gian ($\mathbf{W_0}$, $\mathbf{W_1}$, $\mathbf{W_s}$, $\theta_{\text{BN}}$ có riêng ở mỗi khối). Cần phân biệt:
+\begin{itemize}
+\item \textbf{Tham số} ($\mathbf{W_0}$, $\mathbf{W_1}$, $\mathbf{W_s}$, $\theta_{\text{BN}}$) được tìm bằng cực tiểu hàm mất mát và cố định khi suy luận;
+\item \textbf{Bản đồ attention} ($\mathbf{M_c}$, $\mathbf{M_s}$) không phải tham số, mà là kết quả tính ở mỗi lần lan truyền xuôi từ tham số và đặc trưng của ảnh đang xét.
+\end{itemize}
+Không có nhãn chỉ ra kênh hay vùng nào quan trọng, nên attention được học gián tiếp thông qua mục tiêu phân loại đúng.
+
+\subsection{Đánh giá hiệu quả}\label{sec:cbam-eval}
+
+\textbf{Mức cải thiện.} Bảng~\ref{tab:3.4} tóm tắt kết quả phân loại trên ImageNet-1K \cite{ref2}. So với mạng gốc, CBAM giảm lỗi Top-1 ở mọi cấu hình được báo cáo, nhưng mức giảm phụ thuộc nhiều vào kiến trúc: chỉ 0,33 điểm phần trăm với ResNet-18, 1,90 với ResNet-50 (24,56\% xuống 22,66\%), 1,87 với ResNet-101 và 2,38 với MobileNet. So với SE, khoảng cách nhỏ hơn: 0,48 điểm với ResNet-50, còn với ResNeXt-50 lỗi Top-1 của CBAM (21,92\%) không thấp hơn SE (21,91\%). Bài báo không báo cáo độ lệch chuẩn qua nhiều lần chạy, nên các chênh lệch nhỏ cần được diễn giải thận trọng.
+
+\input{tables/tab34}
+
+\textbf{Chi phí.} Với ResNet-50, GFLOPs gần như không đổi (3,858 lên 3,864), còn số tham số tăng khoảng 10\% (25,56M lên 28,09M, bằng mức của SE) \cite{ref2}.
+
+\textbf{Phát hiện đối tượng.} Khi gắn vào backbone của Faster R-CNN trên MS COCO, mAP@[.5,.95] tăng từ 27,0 lên 28,1 với ResNet-50 và từ 29,1 lên 30,8 với ResNet-101. Trên VOC 2007, mức tăng so với StairNet khoảng 0,4 điểm mAP@.5 \cite{ref2}.
+
+\textbf{Vì sao đặc trưng cuối phân biệt tốt hơn.} Vector đặc trưng trước lớp FC là trung bình toàn cục của feature map cuối. CBAM không tạo thêm thông tin từ ảnh, mà đánh trọng số lại đặc trưng ở từng khối để tăng tỉ lệ đóng góp của các kênh và vị trí hữu ích cho phân loại. Do shortcut vẫn truyền $\mathbf{X}$ không qua cổng, nhiễu được giảm bớt chứ không bị loại bỏ hoàn toàn. Đây là cách giải thích hợp lý, được tác giả nêu như một phỏng đoán, chưa được đo trực tiếp trên vector đặc trưng.
+
+\textbf{Bằng chứng định tính.} Bản đồ Grad-CAM \cite{gradcam} cho thấy mạng có CBAM bao phủ vùng đối tượng tốt hơn baseline và SE, đồng thời điểm softmax của lớp đúng cao hơn trong các ví dụ được trình bày. Trong khảo sát người dùng (25 người, 50 ảnh mà cả baseline và CBAM đều phân loại đúng, tổng 1250 phiếu), 667 phiếu chọn CBAM tốt hơn, 288 phiếu chọn baseline và 295 phiếu cho là tương đương \cite{ref2}.
+
+\subsection{So sánh với self-attention trong ViT}\label{sec:cbam-vit}
+
+Cả hai đều được gọi là attention nhưng thực hiện hai phép toán khác nhau (Bảng~\ref{tab:cbam-vit}).
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh attention của CBAM và self-attention của ViT.}\label{tab:cbam-vit}
+\begin{tabular}{|p{0.18\textwidth}|p{0.34\textwidth}|p{0.34\textwidth}|}
+\hline
+\textbf{Tiêu chí} & \textbf{CBAM} & \textbf{Self-attention (ViT)} \\
+\hline
+Vai trò & Mô-đun gắn thêm vào CNN & Thành phần cốt lõi của kiến trúc \cite{ref5} \\
+\hline
+Trọng số & Một giá trị cho mỗi kênh và mỗi vị trí & Một giá trị cho mỗi cặp token ($L\times L$) \\
+\hline
+Cách tính & Pooling, MLP hoặc conv, sigmoid & Query--key, softmax \cite{ref13} \\
+\hline
+Tác dụng & Co giãn đặc trưng tại chỗ & Trộn thông tin giữa các token \\
+\hline
+Phạm vi & Kênh: toàn cục qua pooling; không gian: conv $7\times7$ & Toàn cục ngay từ block đầu \\
+\hline
+\end{tabular}
+\end{table}
+
+Điểm khác biệt cốt lõi là CBAM không tính quan hệ giữa từng cặp vị trí. Việc trao đổi thông tin không gian vẫn chủ yếu do các lớp tích chập đảm nhiệm, còn self-attention mô hình hóa trực tiếp quan hệ giữa các vùng ở xa nhau, với chi phí tăng theo bình phương số token.
+
+\subsection{Hạn chế và nhận xét}\label{sec:3.2.5}
+
+Mặc dù hiệu quả, CBAM vẫn có một số hạn chế xuất phát từ thiết kế:
+
+\begin{itemize}
+
+\item \textbf{Trường nhìn cục bộ của attention không gian. M}$_{s}$ được sinh bởi một tích chập 7 $\times $ 7 nên chỉ nắm bắt quan hệ cục bộ và không mô hình hóa được phụ thuộc tầm xa trực tiếp trong bước sinh gate.
+
+\item \textbf{Mất thông tin do nén kênh.} Mô-đun không gian nén chiều kênh xuống 1 (qua pooling), và gate không gian dùng đặc trưng đã qua gate kênh nhưng chỉ sinh một mặt nạ dùng chung cho mọi kênh.
+
+\item \textbf{Giảm chiều trong MLP.} Mô-đun kênh dùng giảm chiều $C \to  C/r$, làm quan hệ giữa kênh và trọng số của nó trở nên gián tiếp; ECA-Net \cite{ref3} cho rằng điều này gây tác dụng phụ và đề xuất tích chập 1D thay cho MLP để tránh giảm chiều.
+
+
+\end{itemize}
+
+Một số hạn chế trên được các mô-đun ra đời sau như Coordinate Attention \cite{ref4} tìm cách khắc phục. BAM \cite{ref19} là công trình được công bố đồng thời với CBAM, đặt attention tại các điểm bottleneck của mạng. Cơ chế self-attention với trường nhìn toàn cục là một hướng tiếp cận khác, được trình bày ở phần Vision Transformer.
+
+\section{Vision Transformer với Self-Attention}\label{sec:3.3}
+\subsection{Patch embedding và positional embedding}\label{sec:3.3.1}
+ViT \cite{ref5} biến ảnh thành chuỗi token để encoder trao đổi thông tin giữa các vùng ảnh. Với ảnh $H\times W\times C$ và patch $P\times P$, số patch là $N=HW/P^2$. Mỗi patch được trải phẳng thành vector $x_p^i\in\mathbb{R}^{P^2C}$, rồi chiếu bằng cùng một ma trận $E\in\mathbb{R}^{P^2C\times D}$. Ghép một class token học được $x_{\mathrm{cls}}\in\mathbb{R}^D$ vào đầu chuỗi và cộng positional embedding học được:
+\begin{equation}\label{eq:vit-input}
+Z_0=[x_{\mathrm{cls}};x_p^1E;\ldots;x_p^NE]+E_{\mathrm{pos}},
+\qquad E_{\mathrm{pos}}\in\mathbb{R}^{(N+1)\times D}.
+\end{equation}
+Class token tổng hợp thông tin phục vụ phân loại, còn positional embedding cung cấp thông tin về vị trí patch. Khi bỏ thông tin vị trí, self-attention trên các patch không tự phân biệt được thứ tự không gian của chúng. Trong thí nghiệm, $H=W=32$, $C=3$, $P=4$, nên $N=64$, $P^2C=48$, $D=192$ và độ dài chuỗi $L=N+1=65$. Mã timm thực hiện phép chiếu patch bằng Conv2d có kernel và stride cùng bằng 4, tương đương áp dụng một phép chiếu tuyến tính chung cho từng patch không chồng lấn.
+
+\subsection{Scaled dot-product attention}\label{sec:3.3.2}
+Với đầu vào một head $X\in\mathbb{R}^{L\times D}$, ba phép chiếu học được tạo query, key và value:
+\begin{equation}
+Q=XW_Q,\quad K=XW_K,\quad V=XW_V,
+\qquad W_Q,W_K,W_V\in\mathbb{R}^{D\times d_k}.
+\end{equation}
+Các công thức viết gọn phần tuyến tính; cài đặt có thêm bias. Trong cấu hình này, chiều value cũng bằng $d_k$. Query thể hiện thông tin token đang cần tìm, key dùng để so mức phù hợp của token nguồn, còn value chứa thông tin sẽ được tổng hợp. Ba đại lượng đều được học thông qua loss phân loại, không được gán thủ công theo bộ phận vật thể.
+
+Xét token ứng với vùng tai mèo. Cách tính biểu diễn mới của token đó gồm bốn bước \cite{ref13}:
+\begin{enumerate}
+\item Tạo $q_i$, $k_i$, $v_i$ từ embedding của từng token bằng các phép chiếu trên.
+\item Lấy query $q_i$ của vùng tai nhân vô hướng với key $k_j$ của mọi token $j$, gồm cả chính nó và class token. Điểm $q_i k_j^\top$ lớn biểu thị sự phù hợp trong không gian đặc trưng đã học, không phải khoảng cách hình học giữa hai patch.
+\item Chia điểm cho $\sqrt{d_k}$ rồi softmax theo token nguồn theo Công thức~\ref{eq:vit-attention}. Khi đó $a_{ij}>0$ và $\sum_j a_{ij}=1$. Hệ số tỷ lệ hạn chế độ lớn điểm khi chiều đặc trưng tăng.
+\item Tạo $o_i=\sum_j a_{ij}v_j$. Token tai nhận tổ hợp thông tin từ những token có trọng số lớn, có thể gồm vùng mắt, thân hoặc nền. Vùng nào thực sự được chú ý phụ thuộc trọng số đã học và ảnh đầu vào.
+\end{enumerate}
+Viết cho cả chuỗi:
+\begin{equation}\label{eq:vit-attention}
+A=\mathrm{softmax}_{\mathrm{row}}\left(\frac{QK^\top}{\sqrt{d_k}}\right),
+\qquad O=AV.
+\end{equation}
+Ma trận $A\in\mathbb{R}^{L\times L}$ có hàng $i$ là token truy vấn và cột $j$ là token nguồn. Nhìn chung $a_{ij}\ne a_{ji}$. Attention tạo tương tác giữa token, khác phép nhân gate theo kênh hoặc vị trí của CBAM.
+
+\paragraph{Ví dụ số minh họa.}
+Xét một head với $d_k=2$ và ba token giả định: tai, thân, nền. Chỉ để minh họa phép tính, bỏ class token và đặt $q_{\mathrm{tai}}=(1,0)$; các key lần lượt là $(\sqrt{2},0)$, $(0,1)$ và $(-\sqrt{2},0)$. Điểm sau chia $\sqrt{2}$ là $(1,0,-1)$. Vì vậy:
+\begin{equation}
+(a_{\mathrm{tai,tai}},a_{\mathrm{tai,than}},a_{\mathrm{tai,nen}})
+=\frac{(e,1,e^{-1})}{e+1+e^{-1}}
+\approx(0{,}66524;0{,}24473;0{,}09003).
+\end{equation}
+Đặt $v_{\mathrm{tai}}=(1,0)$, $v_{\mathrm{than}}=(0,2)$ và $v_{\mathrm{nen}}=(-1,0)$. Khi đó:
+\begin{equation}
+o_{\mathrm{tai}}=0{,}66524(1,0)+0{,}24473(0,2)+0{,}09003(-1,0)
+\approx(0{,}57521;0{,}48946).
+\end{equation}
+Biểu diễn mới đã chứa thông tin của cả ba token với mức đóng góp khác nhau. Các vector trên là số tự đặt để kiểm tra công thức, không phải attention trích từ checkpoint và không phải số liệu thí nghiệm.
+
+\subsection{Multi-head self-attention}\label{sec:3.3.3}
+Thay vì một phép chú ý, MHSA dùng $h$ head với các bộ chiếu riêng. Với head $m$:
+\begin{align}
+\mathrm{head}_m&=\mathrm{Attention}(XW_Q^{(m)},XW_K^{(m)},XW_V^{(m)}),\\
+\mathrm{MHSA}(X)&=\mathrm{Concat}(\mathrm{head}_1,\ldots,\mathrm{head}_h)W_O,
+\quad W_O\in\mathbb{R}^{(hd_k)\times D}.
+\end{align}
+Trong ViT-Tiny, $h=3$, $D=192$ và $d_k=D/h=64$. Với batch $B$, mỗi ma trận $Q,K,V$ sau tách head có kích thước $B\times3\times65\times64$, còn attention có kích thước $B\times3\times65\times65$. Ghép head tạo tensor $B\times65\times192$, rồi chiếu đầu ra về cùng chiều $D$. Các head có thể học quan hệ khác nhau, nhưng kiến trúc không buộc một head phải nhận biết một bộ phận hay một loại quan hệ cố định.
+
+\subsection{Transformer encoder và đầu phân loại}\label{sec:3.3.4}
+Cấu hình sử dụng 12 encoder block dạng pre-norm. Với block $\ell=1,\ldots,12$:
+\begin{align}
+U_\ell&=Z_{\ell-1}+\mathrm{MHSA}(\mathrm{LN}(Z_{\ell-1})),\label{eq:vit-block-attn}\\
+Z_\ell&=U_\ell+\mathrm{MLP}(\mathrm{LN}(U_\ell)),\label{eq:vit-block-mlp}\\
+\mathrm{MLP}(T)&=\mathrm{GELU}(TW_1+b_1)W_2+b_2.
+\end{align}
+LayerNorm chuẩn hóa theo chiều embedding của từng token. MHSA trộn thông tin giữa các token, trong khi MLP biến đổi từng token bằng cùng bộ trọng số. MLP có chiều ẩn $4D=768$, với $W_1\in\mathbb{R}^{192\times768}$ và $W_2\in\mathbb{R}^{768\times192}$. Hai phép cộng residual giữ kích thước $B\times65\times192$ và tạo đường truyền gradient qua các block. Trong cấu hình scratch đã chạy, dropout attention, dropout projection và drop-path đều bằng 0. Sau block cuối:
+\begin{equation}
+z=\mathrm{LN}(Z_{12})_{\mathrm{cls}},\qquad
+\mathrm{logits}=zW_{\mathrm{cls}}+b_{\mathrm{cls}},\quad
+W_{\mathrm{cls}}\in\mathbb{R}^{192\times10}.
+\end{equation}
+Cross-entropy nhận trực tiếp 10 logit. Khi cần xác suất hiển thị, áp dụng softmax ở đầu ra. Hình~\ref{fig:tv3-encoder} liên hệ sơ đồ encoder với các công thức trên.
+\input{tables/fig_vit_encoder}
+\section{Giai đoạn học}\label{sec:3.4}
+Đầu vào là ảnh RGB đã chuẩn hóa và nhãn lớp CIFAR-10. Với batch $B$, tối thiểu hóa $-B^{-1}\sum_i\log\mathrm{softmax}(z_i)_{y_i}$.
+\begin{enumerate}
+\item Lấy minibatch train đã tăng cường và chuẩn hóa.
+\item Lan truyền xuôi để tính logit và cross-entropy.
+\item Lan truyền ngược và cập nhật trọng số bằng optimizer tương ứng.
+\item Đo Top-1 validation sau mỗi epoch để chọn checkpoint theo giao thức Chương~\ref{ch:4}.
+\end{enumerate}
+Khi suy luận, mô hình nhận ảnh đã chuẩn hóa và lấy lớp có logit lớn nhất. Loss đo xác suất lớp đúng, còn accuracy đo tỷ lệ dự đoán đúng.
+\section{Giai đoạn kiểm thử}\label{sec:3.5}
+Sau khi hoàn tất huấn luyện, nạp checkpoint đã chọn trên validation, đặt mô hình ở chế độ đánh giá và chạy inference trên tập kiểm thử riêng. Tổng hợp Top-1 và Top-5 trên tập kiểm thử. Cùng tập test và tiền xử lý được dùng cho ba mô hình trong bảng chính.
+\section{Độ phức tạp tính toán}\label{sec:3.6}
+Với $L$ token và embedding $D$, nhân ma trận attention và tổng hợp value có chi phí $O(L^2D)$, các phép chiếu có chi phí $O(LD^2)$ và ma trận attention mỗi head chiếm $O(L^2)$ bộ nhớ nếu lưu tường minh. Với CBAM đầu vào $C\times H\times W$, các phép gộp và nhân gate có chi phí $O(CHW)$, MLP kênh có chi phí $O(C^2/r)$ và tích chập không gian có chi phí $O(k^2HW)$ khi số kênh đầu vào của nhánh không gian cố định bằng hai. Các biểu thức mô tả từng mô-đun, còn số đo toàn mạng được báo cáo ở Chương~\ref{ch:4}.
+\section{Tri thức được đưa vào mô hình như thế nào}\label{sec:knowledge}
+Trong phạm vi đồ án, tri thức về ảnh trước hết được hiểu là thiên kiến quy nạp: các giả định được đưa vào kiến trúc trước khi học. CNN dùng tính cục bộ của nhân tích chập và chia sẻ trọng số giữa các vị trí. Tích chập tạo tính tương đương theo tịnh tiến trong điều kiện phù hợp; pooling và toàn bộ mạng không bảo đảm bất biến tịnh tiến tuyệt đối, đặc biệt khi có padding hoặc stride. CBAM bổ sung cơ chế học mức điều chỉnh khác nhau giữa kênh và giữa vị trí. Trọng số gate cụ thể vẫn được tối ưu từ nhãn dữ liệu, không phải tri thức về vật thể do người thiết kế gán sẵn.
+
+ViT giữ cấu trúc ảnh qua chia patch và mã hóa vị trí, nhưng self-attention toàn cục không ép tương tác chỉ nằm trong một lân cận cố định như tích chập \cite{ref5}. Các quan hệ giữa vùng ảnh vì vậy phần lớn được học từ dữ liệu. Những công trình khác bổ sung thông tin hoặc thiên kiến theo các cách khác nhau: DeiT truyền tín hiệu từ mạng thầy qua chưng cất \cite{ref6}; ConViT dùng gated positional self-attention được khởi tạo với thiên kiến cục bộ giống tích chập và cho phép thoát khỏi ràng buộc này khi học \cite{ref7}; Swin giới hạn attention trong cửa sổ cục bộ, dịch cửa sổ để liên kết vùng và tổ chức biểu diễn phân cấp \cite{ref8}.
+
+Tiền huấn luyện là một nguồn tri thức khác: trọng số học trên dữ liệu nguồn được chuyển sang bài toán đích. Trong bảng kết quả chính, cả ba mô hình khởi tạo ngẫu nhiên nên không nhận trọng số tiền huấn luyện. Mã nguồn có nhánh ViT-Small pretrained riêng, nhưng đợt thí nghiệm này chưa đo nhánh đó. Do vậy, báo cáo chỉ so sánh ba mô hình scratch và không kết luận thực nghiệm về lợi ích của tiền huấn luyện.
